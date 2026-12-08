@@ -41,8 +41,81 @@
       margin: 0;
       padding: 0;
       overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      overscroll-behavior-y: none;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Responsive App Container: Native document scrolling without scroll-trapping */
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+    @media (max-width: 520px) {
+      #app-shell {
+        max-width: 100% !important;
+        box-shadow: none !important;
+      }
+      .app-fixed-frame {
+        max-width: 100% !important;
+      }
+    }
+
+    #main-content {
+      flex: 1 0 auto;
+      overflow: visible;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .modal-backdrop.hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    .modal-scroll-box {
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Natural Korean word-unit wrapping without ellipsis clipping */
+    .wrap-greeting {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.38;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    .wrap-encourage {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.45;
+      overflow: visible;
+      text-overflow: clip;
+    }
+    .ach-message-text {
+      white-space: pre-line;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      line-height: 1.5;
+      text-wrap: balance;
+      display: block;
+      width: 100%;
     }
 
     /* Responsive App Container: Full 100% width on mobile (<=520px), centered mobile frame on desktop */
@@ -111,7 +184,7 @@
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
 
   <!-- Mobile App Shell -->
-  <div id="app-shell" class="bg-slate-50 dark:bg-slate-900 shadow-2xl relative flex flex-col overflow-x-hidden">
+  <div id="app-shell" class="bg-slate-50 dark:bg-slate-900 shadow-2xl relative flex flex-col">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
@@ -184,7 +257,7 @@
     <div id="main-app" class="hidden flex-1 flex flex-col min-h-[100dvh]">
 
       <!-- Top Header (Flexible Height for Multi-line Greeting without Clipping) -->
-      <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-2.5 min-h-[68px]">
+      <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-2.5 min-h-[68px]">
         <div class="flex items-start gap-2.5 min-w-0 flex-1">
           <!-- Gender-based SVG Avatar -->
           <div id="header-avatar" class="w-10 h-10 mt-0.5 rounded-2xl flex items-center justify-center shrink-0 shadow-sm overflow-hidden"></div>
@@ -211,7 +284,7 @@
       </header>
 
       <!-- Main Scrollable Content -->
-      <main id="main-content" class="flex-1 px-4 pt-4 pb-28 space-y-5">
+      <main id="main-content" class="px-4 pt-4 space-y-5">
 
         <!-- ================= TAB 1: 달력 & 달성률 ================= -->
         <section id="tab-home" class="tab-panel space-y-4">
@@ -228,12 +301,10 @@
               <span id="ach-detail" class="text-xs text-blue-100 font-medium wrap-encourage">0일 / 목표 12회</span>
             </div>
 
-            <!-- Granular Witty Encouragement Message (Tappable to cycle fun messages in same tier) -->
-            <button type="button" onclick="cycleAchievementMessage()" title="탭해서 다른 응원 멘트 보기"
-              class="w-full text-left mt-2.5 bg-white/15 hover:bg-white/20 active:scale-[0.99] rounded-2xl px-3.5 py-2.5 transition flex items-start justify-between gap-2 cursor-pointer">
-              <span id="ach-message" class="text-xs font-bold text-white/95 wrap-encourage flex-1"></span>
-              <span class="text-[10px] text-white/70 shrink-0 mt-0.5 select-none">↻</span>
-            </button>
+            <!-- Granular Witty Encouragement Message (Clean Display Box, Balanced 2-Line Breaks) -->
+            <div class="w-full text-left mt-2.5 bg-white/15 rounded-2xl px-3.5 py-2.5">
+              <span id="ach-message" class="text-xs font-bold text-white/95 ach-message-text"></span>
+            </div>
 
             <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mt-3">
               <div id="ach-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -422,7 +493,7 @@
       </div>
 
       <!-- Fixed Bottom Navigation -->
-      <nav class="app-fixed-frame fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-2 pb-safe">
+      <nav class="app-fixed-frame fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-2 pb-safe">
         <div class="grid grid-cols-4 gap-1">
           <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
             <span class="text-xl mb-0.5">📅</span>
@@ -449,8 +520,8 @@
     <!-- ========================================================= -->
 
     <!-- MyPage Bottom Sheet -->
-    <div id="modal-mypage" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-mypage')">
-      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-5 animate-slide-up max-h-[88vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div id="modal-mypage" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-mypage')">
+      <div class="app-fixed-frame modal-scroll-box w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-5 animate-slide-up" onclick="event.stopPropagation()">
         <div class="w-10 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto"></div>
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold">마이페이지</h3>
@@ -504,8 +575,8 @@
     </div>
 
     <!-- Machine Detail Modal -->
-    <div id="modal-machine" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMachineModal()">
-      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div id="modal-machine" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMachineModal()">
+      <div class="app-fixed-frame modal-scroll-box w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <div>
             <span id="md-part" class="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-[11px] font-bold">부위</span>
@@ -522,8 +593,8 @@
     </div>
 
     <!-- Active Workout Completion Modal (Distinct Setting Icon Bar + Large Score Card) -->
-    <div id="modal-finish" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('modal-finish')">
-      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div id="modal-finish" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('modal-finish')">
+      <div class="app-fixed-frame modal-scroll-box w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold">🎉 오늘 개인 운동 완료</h3>
           <button onclick="closeModal('modal-finish')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
@@ -567,8 +638,8 @@
     </div>
 
     <!-- Calendar Date Log Add / Edit Modal (Full Exercise + Set Editor + Distinct Rating UI) -->
-    <div id="modal-date-editor" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('modal-date-editor')">
-      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div id="modal-date-editor" class="modal-backdrop hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('modal-date-editor')">
+      <div class="app-fixed-frame modal-scroll-box w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 pb-2 z-10 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h3 id="de-title" class="text-base font-extrabold">운동 기록 추가</h3>
@@ -647,8 +718,8 @@
     </div>
 
     <!-- Add Exercise Picker Modal (Shared by Active Workout & Date Log Editor) -->
-    <div id="modal-add-ex" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-add-ex')">
-      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-3 animate-slide-up max-h-[82vh] flex flex-col" onclick="event.stopPropagation()">
+    <div id="modal-add-ex" class="modal-backdrop hidden fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-add-ex')">
+      <div class="app-fixed-frame modal-scroll-box w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-3 animate-slide-up flex flex-col" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-extrabold">운동 종목 추가</h3>
           <button onclick="closeModal('modal-add-ex')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
@@ -661,7 +732,7 @@
     </div>
 
     <!-- Custom Confirm Dialog -->
-    <div id="modal-confirm" class="hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modal-confirm" class="modal-backdrop hidden fixed inset-0 z-[90] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="w-full max-w-[340px] bg-white dark:bg-slate-900 rounded-3xl p-5 space-y-4 shadow-2xl animate-fade-in">
         <h3 id="confirm-title" class="text-base font-extrabold">확인</h3>
         <p id="confirm-msg" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed wrap-encourage"></p>
@@ -689,127 +760,127 @@
       THEME: 'pt_member_theme'
     };
 
-    // 7-Day Rotating Daily Greetings (0=Sun to 6=Sat)
-    const DAILY_GREETINGS = [
-      '충분한 휴식과 회복으로 새로운 한 주를 준비해요',
-      '힘찬 한 주의 시작, 오늘도 건강하게 움직여 볼까요?',
-      '어제보다 조금 더 단단해지는 화요일을 만들어 봐요',
-      '한 주의 절반! 꾸준함이 가장 큰 변화를 만듭니다',
-      '지치기 쉬운 목요일, 가벼운 움직임으로 활력을 채워요',
-      '불금에도 놓치지 않는 나만의 운동 루틴, 멋져요!',
-      '여유로운 주말, 오늘도 건강한 하루 보내세요'
-    ];
-
-    // 11-Tier Achievement Message Pools (44 Messages: Motivating + Witty Humor)
+    // 11-Tier Achievement Message Pools (Balanced 2-Line Korean: ~60% Encouraging + ~40% Witty Gag)
     const ACHIEVEMENT_TIERS = [
       {
         key: '0',
         match: (r) => r <= 0,
         messages: [
-          '트레이너가 달력을 뚫어져라 쳐다보고 있습니다... 👀 오늘 첫 출석 찍어볼까요?',
-          '아직 0%! 지금 헬스장 가면 근육들이 반가워서 눈물 흘릴 거예요 🥹',
-          '운동화 끈만 묶어도 절반은 성공! 오늘 첫 초록불 켜보실래요? 🌱',
-          '근손실 경보 발령 🚨 지금 당장 가볍게 몸 풀러 가볼까요?'
+          '트레이너가 달력을 지켜보고 있어요 👀\n오늘 첫 출석 도장 찍어볼까요?',
+          '근손실 경보 발령 🚨\n지금 가볍게 몸 풀러 가볼까요?',
+          '운동화 끈만 묶어도 절반은 성공!\n오늘 첫 초록불 켜보실래요? 🌱',
+          '소파와 물아일체 주의보 🛋️\n오늘은 10분만이라도 움직여봐요!',
+          '아직 0%! 지금 헬스장 가면\n근육들이 반가워서 울 거예요 🥹'
         ]
       },
       {
-        key: '1-10',
-        match: (r) => r >= 1 && r <= 10,
+        key: '1-15',
+        match: (r) => r >= 1 && r <= 15,
         messages: [
-          '드디어 시동 걸렸다! 첫 발자국 찍으신 것만으로도 칭찬해요 👟',
-          '시작이 반이라는데... 그럼 지금 50%나 다름없죠? (트레이너: 그건 아님 🤨)',
-          '초록불이 켜졌습니다! 트레이너의 감시망에 긍정 신호 포착 📡',
-          '첫 단추 완벽! 이 기세로 내일 한 번 더 찍으면 습관 시작이에요 ✨'
+          '드디어 시동 걸렸다! 👟\n첫 발자국만으로도 정말 멋져요',
+          '시작이 반이면 벌써 50%죠?\n(트레이너: 그건 아닌데요 🤨)',
+          '초록불이 켜졌습니다! 📡\n감시망에 아주 좋은 신호 포착!',
+          '첫 단추 완벽하게 끼웠어요 ✨\n이 기세로 한 번 더 가볼까요?',
+          '몸이 슬슬 풀리기 시작했어요 💪\n가볍게 루틴을 이어가 봐요!'
         ]
       },
       {
-        key: '11-25',
-        match: (r) => r >= 11 && r <= 25,
+        key: '16-30',
+        match: (r) => r >= 16 && r <= 30,
         messages: [
-          '워밍업 완료! 이제 본격적으로 땀 흘릴 타이밍이에요 🔥',
-          '어라, 생각보다 잘 나오시는데요? 트레이너가 슬슬 기대하는 중 😏',
-          '지금 멈추면 치킨이 웃습니다 🍗 한 번 더 가서 근육에 밥 줘요!',
-          '리듬이 붙기 시작했어요! 이번 주 한 번만 더 채워볼까요? 💪'
+          '워밍업 완료! 🔥\n이제 본격적으로 땀 흘릴 시간이에요',
+          '어라, 생각보다 잘 나오시는데요?\n트레이너가 슬슬 기대하는 중 😏',
+          '지금 멈추면 치킨이 웃습니다 🍗\n한 번 더 가서 근육에 밥 줘요!',
+          '운동 리듬이 붙기 시작했어요 💪\n이번 주 한 번만 더 채워볼까요?',
+          '차근차근 쌓이는 중이에요 🌱\n작은 꾸준함이 큰 변화를 만들어요'
         ]
       },
       {
-        key: '26-40',
-        match: (r) => r >= 26 && r <= 40,
+        key: '31-45',
+        match: (r) => r >= 31 && r <= 45,
         messages: [
-          '오호라~ 꽤 꾸준한데요? 거울 속 라인이 슬슬 달라질 시기! 👀',
-          '40% 고지가 코앞! 운동은 배신하지 않아요 (야식은 배신하지만... 🍕)',
-          '헬스장 출입문이 회원님을 반기기 시작했습니다 🚪✨',
-          '차곡차곡 쌓이는 중! 조금만 더 달리면 벌써 절반이에요 🚀'
+          '오호라~ 꽤 꾸준한데요? 👀\n거울 속 라인이 달라질 시기예요!',
+          '운동은 절대 배신하지 않아요!\n(어젯밤 야식은 배신하지만... 🍕)',
+          '헬스장 출입문이 회원님을\n반기기 시작했습니다 🚪✨',
+          '차곡차곡 멋지게 쌓이고 있어요 🚀\n조금만 더 달리면 벌써 절반!',
+          '몸이 가벼워지는 게 느껴지죠? 😊\n지금 페이스 그대로 유지해 봐요!'
         ]
       },
       {
-        key: '41-55',
-        match: (r) => r >= 41 && r <= 55,
+        key: '46-60',
+        match: (r) => r >= 46 && r <= 60,
         messages: [
-          '딱 절반 돌파! 여기서 멈추면 근육이 서운해해요 😂',
-          '반환점 통과! 트레이너가 흐뭇하게 미소 짓고 있습니다 😊',
-          '이제부터가 진짜 승부! 내리막길처럼 신나게 60% 넘겨봐요 🏃',
-          '절반 이상 해낸 나 자신, 오늘 단백질 한 스쿱 추가 인정! 🥛'
+          '딱 절반 돌파! 😂\n여기서 멈추면 근육이 서운해해요',
+          '반환점을 멋지게 통과했어요 😊\n트레이너가 흐뭇하게 보는 중!',
+          '이제부터가 진짜 승부예요 🏃\n신나게 60% 넘어 달려볼까요?',
+          '절반 이상 해낸 나 자신 최고 🥛\n오늘 단백질 한 스쿱 추가 인정!',
+          '꾸준함이 습관이 되고 있어요 ✨\n후반전도 지금처럼 화이팅!'
         ]
       },
       {
-        key: '56-70',
-        match: (r) => r >= 56 && r <= 70,
+        key: '61-75',
+        match: (r) => r >= 61 && r <= 75,
         messages: [
-          '페이스가 미쳤는데요?! 이 정도면 헬스장 단골 인증각 🔥',
-          '근육들이 "주인님 요즘 좀 치시네요?" 하고 수군거리는 중 💬',
-          '70%까지 금방이에요! 어제보다 확실히 강해지고 있습니다 💥',
-          '트레이너 감시 일지: "매우 성실함, 다음 수업 무게 증량 검토 중" 😈'
+          '페이스가 미쳤는데요?! 🔥\n이 정도면 헬스장 단골 인증각!',
+          '근육들이 수군거리는 중 💬\n"주인님 요즘 좀 치시네요?"',
+          '어제보다 확실히 강해졌어요 💥\n75% 고지도 금방 넘겠어요!',
+          '트레이너 감시 일지 기록 중 😈\n"성실함 우수, 다음 무게 증량 검토"',
+          '정말 대단한 꾸준함이에요 👏\n목표 달성까지 얼마 안 남았어요!'
         ]
       },
       {
-        key: '71-85',
-        match: (r) => r >= 71 && r <= 85,
+        key: '76-90',
+        match: (r) => r >= 76 && r <= 90,
         messages: [
-          '거의 다 왔어요! 여기서 포기하면 트레이너가 꿈에 나와서 스쿼트 시킵니다 😱',
-          '목표가 눈앞에 아른거려요! 몇 번만 더 찍으면 이번 달 완주 🏆',
-          '이 페이스면 헬스장 명예회원 증서 발급해야겠는데요? 🪪✨',
-          '막판 스퍼트 구간 진입! 지금 흘리는 땀이 제일 값진 법이에요 💦'
+          '거의 다 왔어요! 😱\n포기하면 꿈에서 스쿼트 시킵니다',
+          '목표가 눈앞에 아른거려요 🏆\n몇 번만 더 찍으면 이번 달 완주!',
+          '이 페이스면 헬스장 명예회원\n증서 발급해야겠는데요? 🪪✨',
+          '막판 스퍼트 구간 진입! 💦\n지금 흘리는 땀이 제일 값져요',
+          '8부 능선을 넘었습니다! ⛰️\n끝까지 멋지게 완주해 봐요!'
         ]
       },
       {
-        key: '86-99',
-        match: (r) => r >= 86 && r <= 99,
+        key: '91-99',
+        match: (r) => r >= 91 && r <= 99,
         messages: [
-          '99%에서 멈추는 건 불법입니다 🚨 딱 한 번만 더 가서 100% 찍고 끝내요!',
-          '결승선 1m 앞! 여기서 안 뛰면 평생 이불킥 각이에요 ⚡',
-          '트레이너가 폭죽 들고 대기 중입니다... 얼른 100% 터뜨려 주세요 🎆',
-          '거의 완벽! 마지막 퍼즐 한 조각만 맞추면 전설 완성 🧩'
+          '99%에서 멈추는 건 불법! 🚨\n딱 한 번만 더 가서 100% 찍어요!',
+          '결승선 1m 앞입니다 ⚡\n안 뛰면 평생 이불킥 각이에요!',
+          '트레이너가 폭죽 들고 대기 중 🎆\n얼른 100% 터뜨려 주세요!',
+          '거의 완벽하게 해냈어요 🧩\n마지막 퍼즐 한 조각만 맞춰봐요!',
+          '목표 달성이 코앞이에요 🔥\n오늘 가볍게 마무리 도장 쾅!'
         ]
       },
       {
         key: '100',
         match: (r) => r === 100,
         messages: [
-          '🎉 100% 달성! 트레이너가 기립박수 치는 중 👏 혹시 초과 달성도 가능?',
-          '목표 100% 완벽 클리어! 오늘만큼은 당당하게 맛있는 거 드세요 🥩',
-          '해냈습니다! 꾸준함의 아이콘, 이 기록 박제해야 해요 🏆',
-          '감시 카메라 off... 아니, 이제 120% 초과 달성 구경할게요! 😎'
+          '🎉 100% 완벽 달성! 👏\n트레이너가 기립박수 치는 중!',
+          '목표 100% 클리어했어요 🥩\n오늘은 당당하게 맛있는 거 드세요!',
+          '해냈습니다! 꾸준함의 아이콘 🏆\n이 멋진 기록 평생 박제해요!',
+          '감시 카메라 off... 아니 😎\n이제 초과 달성 구경할게요!',
+          '약속한 목표를 다 지켰어요 ✨\n스스로에게 큰 칭찬을 해주세요!'
         ]
       },
       {
         key: '101-125',
         match: (r) => r >= 101 && r <= 125,
         messages: [
-          '목표 초과 달성! 헬스장에 월세 내고 사시는 건 아니죠? 🏠😂',
-          '100%를 가볍게 돌파! 이 열정이면 근성장이 안 될 수가 없어요 🔥',
-          '트레이너가 감동해서 눈물을 훔치고 있습니다... 진짜 멋져요 🥹👏',
-          '한계를 넘는 중! 다만 휴식과 스트레칭도 꼭 챙겨주세요 🧘‍♂️'
+          '목표 초과 달성! 🏠😂\n헬스장에 월세 내고 사시나요?',
+          '100%를 가볍게 돌파했어요 🔥\n이 열정이면 근성장 무조건이죠!',
+          '트레이너가 감동해서 🥹👏\n눈물을 훔치고 있습니다!',
+          '한계를 멋지게 넘는 중! 🧘‍♂️\n휴식과 스트레칭도 꼭 챙겨주세요',
+          '목표를 넘어선 열정 최고예요 💪\n이번 달 최고의 MVP입니다!'
         ]
       },
       {
         key: '126+',
         match: (r) => r >= 126,
         messages: [
-          '👑 감시 종료! 이건 거의 선수급 페이스, 트레이너가 배우러 가야겠는데요?!',
-          '역대급 달성률 갱신 중! 헬스장 기구들이 회원님 눈치를 보고 있어요 🏋️‍♂️',
-          '인간 승리 그 자체! 이 정도면 주간 다짐 횟수를 올려볼까요? 😎🔥',
-          '압도적인 꾸준함에 기립박수! 부상 방지를 위해 회복도 프로처럼 챙겨요 👑'
+          '👑 감시 종료! 선수급 페이스!\n트레이너가 배우러 가야겠는데요?',
+          '역대급 달성률 갱신 중 🏋️‍♂️\n기구들이 회원님 눈치를 봐요!',
+          '인간 승리 그 자체! 😎🔥\n주간 다짐 횟수를 올려볼까요?',
+          '압도적인 꾸준함에 기립박수 👑\n부상 방지를 위해 회복도 챙겨요!',
+          '이 구역의 운동 끝판왕 등장 ⚡\n정말 존경스러운 열정이에요!'
         ]
       }
     ];
@@ -838,8 +909,7 @@
       calYear: new Date().getFullYear(),
       calMonth: new Date().getMonth(),
       selectedDate: getTodayStr(),
-      achMsgOffset: 0,
-      lastAchTierKey: null,
+      achMsgCache: {},
       // Workout selection
       workoutSubTab: 'custom',
       pickPart: '전체',
@@ -940,11 +1010,11 @@
     function showConfirm(title, msg) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-msg').textContent = msg;
-      document.getElementById('modal-confirm').classList.remove('hidden');
+      openModal('modal-confirm');
       return new Promise(resolve => { confirmResolver = resolve; });
     }
     function resolveConfirm(val) {
-      document.getElementById('modal-confirm').classList.add('hidden');
+      closeModal('modal-confirm');
       if (confirmResolver) { confirmResolver(val); confirmResolver = null; }
     }
 
@@ -1007,20 +1077,20 @@
         state.achMsgOffset = 0;
       }
       const baseSeed = new Date().getDate() + (Number(uniqueCount) || 0) + state.calMonth;
-      const idx = (baseSeed + state.achMsgOffset) % tier.messages.length;
-      return tier.messages[idx];
+    // Fine-Grained 11-Tier Encouragement Message Resolver (Cached per YearMonth + Tier)
+    function getAchievementTierIndex(rate) {
+      const idx = ACHIEVEMENT_TIERS.findIndex(t => t.match(rate));
+      return idx >= 0 ? idx : 0;
     }
 
-    // Tap handler to cycle another witty message within the current percentage tier
-    function cycleAchievementMessage() {
-      if (!state.profile) return;
-      const ach = calcMonthAchievement(state.calYear, state.calMonth);
-      state.achMsgOffset++;
-      const el = document.getElementById('ach-message');
-      el.classList.remove('animate-msg-pop');
-      void el.offsetWidth;
-      el.textContent = getAchievementMessage(ach.rate, ach.uniqueCount);
-      el.classList.add('animate-msg-pop');
+    function getAchievementMessage(year, monthIdx, rate) {
+      const tierIdx = getAchievementTierIndex(rate);
+      const cacheKey = `${year}-${monthIdx}_${tierIdx}`;
+      if (!state.achMsgCache[cacheKey]) {
+        const pool = ACHIEVEMENT_TIERS[tierIdx].messages;
+        state.achMsgCache[cacheKey] = pool[Math.floor(Math.random() * pool.length)];
+      }
+      return state.achMsgCache[cacheKey];
     }
 
     // Extract YouTube embed URL from watch?v=, shorts/, youtu.be/, embed/
@@ -1386,7 +1456,7 @@
         </button>
       `).join('');
 
-      document.getElementById('modal-mypage').classList.remove('hidden');
+      openModal('modal-mypage');
     }
 
     async function updateWeeklyGoal(goal) {
@@ -1400,22 +1470,22 @@
 
       try {
         await Promise.all([
-          fbPut(`/memberProfiles/${state.memberId}/weeklyGoal.json`, goal),
-          fbPut(`/memberProfiles/${state.memberId}/weeklyGoalUpdatedAt.json`, nowIso)
-        ]);
-        showToast(`주간 개인 운동 다짐이 주 ${goal}회로 저장되었습니다.`, 'success');
-      } catch {
-        showToast('목표 저장에 실패했습니다.', 'error');
-      }
+    function syncBodyModalLock() {
+      const hasOpenModal = Array.from(document.querySelectorAll('.modal-backdrop'))
+        .some(el => !el.classList.contains('hidden'));
+      document.body.classList.toggle('modal-open', hasOpenModal);
     }
 
-    async function manualSync() {
-      closeModal('modal-mypage');
-      await checkApprovalAndSync(false);
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      syncBodyModalLock();
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      syncBodyModalLock();
     }
 
     // ---------------------------------------------------------
@@ -1443,7 +1513,7 @@
       document.getElementById('ach-month-label').textContent = `${y}년 ${m + 1}월 개인 운동 달성률`;
       document.getElementById('ach-percent').textContent = `${ach.rate}%`;
       document.getElementById('ach-detail').textContent = `개인운동 ${ach.uniqueCount}일 / 목표 ${ach.target}회 (주 ${ach.weeklyGoal}회 × 4주)`;
-      document.getElementById('ach-message').textContent = getAchievementMessage(ach.rate, ach.uniqueCount);
+      document.getElementById('ach-message').textContent = getAchievementMessage(y, m, ach.rate);
       document.getElementById('ach-bar').style.width = `${Math.min(100, ach.rate)}%`;
 
       const ptMap = {};
@@ -1505,7 +1575,13 @@
       state.calMonth += delta;
       if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
       if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-      state.achMsgOffset = 0;
+      renderCalendarAndHome();
+    }
+    function goCalToday() {
+      const now = new Date();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth();
+      state.selectedDate = getTodayStr();
       renderCalendarAndHome();
     }
     function goCalToday() {
@@ -1700,7 +1776,7 @@
       toggleManualExForm(false);
       renderDateEditorExercises();
       renderRatingPicker('de', state.dateEditor.ratingIcon, state.dateEditor.rating, 'setDateEditorRatingIcon', 'setDateEditorRating');
-      document.getElementById('modal-date-editor').classList.remove('hidden');
+      openModal('modal-date-editor');
     }
 
     function toggleManualExForm(force) {
@@ -2477,7 +2553,7 @@
       state.addExPart = '전체';
       document.getElementById('add-ex-search').value = '';
       renderAddExList();
-      document.getElementById('modal-add-ex').classList.remove('hidden');
+      openModal('modal-add-ex');
     }
 
     function renderAddExList() {
@@ -2562,7 +2638,7 @@
       state.finishRating = 5;
       state.finishRatingIcon = 'star';
       renderRatingPicker('finish', state.finishRatingIcon, state.finishRating, 'setFinishRatingIcon', 'setFinishRating');
-      document.getElementById('modal-finish').classList.remove('hidden');
+      openModal('modal-finish');
     }
 
     async function saveActiveWorkoutLog() {
@@ -2714,7 +2790,7 @@
         mediaEl.innerHTML = `<img src="${escapeHtml(m.image || fallbackImg)}" alt="${escapeHtml(m.name)}" onerror="this.onerror=null;this.src='${fallbackImg}';" class="w-full max-h-60 object-cover" />`;
       }
 
-      document.getElementById('modal-machine').classList.remove('hidden');
+      openModal('modal-machine');
     }
 
     function closeMachineModal() {
