@@ -8,8 +8,8 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <meta name="theme-color" content="#2563eb" id="meta-theme-color" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="운동 파트너" />
   <title>나의 운동 파트너</title>
@@ -32,11 +32,37 @@
   </script>
 
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
     html, body {
+      width: 100%;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       overscroll-behavior-y: none;
     }
+
+    /* Responsive App Container: Full 100% width on mobile (<=520px), centered mobile frame on desktop */
+    #app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+    }
+    @media (max-width: 520px) {
+      #app-shell {
+        max-width: 100% !important;
+        box-shadow: none !important;
+      }
+      .app-fixed-frame {
+        max-width: 100% !important;
+      }
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -83,18 +109,18 @@
     .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex justify-center transition-colors duration-200">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
 
   <!-- Mobile App Shell -->
-  <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-slate-50 dark:bg-slate-900 shadow-2xl relative flex flex-col overflow-x-hidden">
+  <div id="app-shell" class="bg-slate-50 dark:bg-slate-900 shadow-2xl relative flex flex-col overflow-x-hidden">
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
 
     <!-- ========================================================= -->
-    <!-- 1. LOGIN SCREEN                                           -->
+    <!-- 1. LOGIN SCREEN (Production Only - No Demo Mode)          -->
     <!-- ========================================================= -->
-    <section id="login-screen" class="hidden flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-blue-50/80 via-slate-50 to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
+    <section id="login-screen" class="hidden flex-1 flex flex-col justify-between p-6 min-h-[100dvh] bg-gradient-to-b from-blue-50/80 via-slate-50 to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
       <div class="flex justify-end">
         <button onclick="toggleTheme()" aria-label="테마 전환" class="p-2.5 rounded-2xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300">
           <span class="theme-icon text-lg">🌙</span>
@@ -146,42 +172,17 @@
             <span>로그인</span>
           </button>
         </form>
-
-        <div class="flex items-center gap-3 my-5">
-          <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
-          <span class="text-xs text-slate-400 font-medium">또는</span>
-          <div class="h-px flex-1 bg-slate-200 dark:bg-slate-800"></div>
-        </div>
-
-        <button onclick="enterDemoMode()"
-          class="w-full h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-sm transition flex items-center justify-center gap-2 active:scale-[0.99]">
-          <span>✨ 체험 모드로 화면 미리보기</span>
-        </button>
-        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2.5">
-          체험 모드에서는 샘플 데이터로 모든 기능을 테스트할 수 있습니다.
-        </p>
       </div>
 
-      <div class="text-center text-[11px] text-slate-400 dark:text-slate-600">
-        Firebase RTDB 실시간 연동 · PWA Ready
+      <div class="text-center text-[11px] text-slate-400 dark:text-slate-600 pb-safe">
+        나의 운동 파트너 · 실시간 연동
       </div>
     </section>
 
     <!-- ========================================================= -->
     <!-- 2. MAIN APP SHELL                                         -->
     <!-- ========================================================= -->
-    <div id="main-app" class="hidden flex-1 flex flex-col min-h-screen">
-
-      <!-- Demo Mode Banner -->
-      <div id="demo-banner" class="hidden bg-emerald-600 text-white px-4 py-2 text-xs font-semibold flex items-center justify-between sticky top-0 z-40">
-        <div class="flex items-center gap-1.5">
-          <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">체험 모드</span>
-          <span>샘플 데이터로 미리보기 중</span>
-        </div>
-        <button onclick="exitDemoToLogin()" class="px-2.5 py-1 rounded-lg bg-white text-emerald-700 font-bold text-[11px] shadow-sm active:scale-95 transition">
-          실제 로그인
-        </button>
-      </div>
+    <div id="main-app" class="hidden flex-1 flex flex-col min-h-[100dvh]">
 
       <!-- Top Header (Flexible Height for Multi-line Greeting without Clipping) -->
       <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between gap-2.5 min-h-[68px]">
@@ -422,7 +423,7 @@
       </div>
 
       <!-- Fixed Bottom Navigation -->
-      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-2 pb-safe">
+      <nav class="app-fixed-frame fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-2 pt-2 pb-safe">
         <div class="grid grid-cols-4 gap-1">
           <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl transition">
             <span class="text-xl mb-0.5">📅</span>
@@ -450,7 +451,7 @@
 
     <!-- MyPage Bottom Sheet -->
     <div id="modal-mypage" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-mypage')">
-      <div class="w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-5 animate-slide-up max-h-[88vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-5 animate-slide-up max-h-[88vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="w-10 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto"></div>
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold">마이페이지</h3>
@@ -492,25 +493,6 @@
           </button>
         </div>
 
-        <!-- Demo-only Quick Preview Switcher -->
-        <div id="mp-demo-controls" class="hidden bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 rounded-2xl p-3.5 space-y-2.5">
-          <p class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">✨ 체험 모드 미리보기 설정</p>
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-slate-600 dark:text-slate-300">성별 아바타</span>
-            <div class="flex gap-1">
-              <button onclick="setDemoGender('M')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">남성</button>
-              <button onclick="setDemoGender('F')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">여성</button>
-            </div>
-          </div>
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-slate-600 dark:text-slate-300">이용권 유형</span>
-            <div class="flex gap-1">
-              <button onclick="setDemoUnlimited(false)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">횟수제</button>
-              <button onclick="setDemoUnlimited(true)" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">무제한</button>
-            </div>
-          </div>
-        </div>
-
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button onclick="manualSync()" class="h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 font-bold text-sm active:scale-95 transition">
             🔄 데이터 새로고침
@@ -524,7 +506,7 @@
 
     <!-- Machine Detail Modal -->
     <div id="modal-machine" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeMachineModal()">
-      <div class="w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <div>
             <span id="md-part" class="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-[11px] font-bold">부위</span>
@@ -542,7 +524,7 @@
 
     <!-- Active Workout Completion Modal (Distinct Setting Icon Bar + Large Score Card) -->
     <div id="modal-finish" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('modal-finish')">
-      <div class="w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold">🎉 오늘 개인 운동 완료</h3>
           <button onclick="closeModal('modal-finish')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
@@ -587,7 +569,7 @@
 
     <!-- Calendar Date Log Add / Edit Modal (Full Exercise + Set Editor + Distinct Rating UI) -->
     <div id="modal-date-editor" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModal('modal-date-editor')">
-      <div class="w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-safe space-y-4 animate-slide-up max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 pb-2 z-10 border-b border-slate-100 dark:border-slate-800">
           <div>
             <h3 id="de-title" class="text-base font-extrabold">운동 기록 추가</h3>
@@ -667,7 +649,7 @@
 
     <!-- Add Exercise Picker Modal (Shared by Active Workout & Date Log Editor) -->
     <div id="modal-add-ex" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-end justify-center" onclick="closeModal('modal-add-ex')">
-      <div class="w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-3 animate-slide-up max-h-[82vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="app-fixed-frame w-full max-w-[480px] bg-white dark:bg-slate-900 rounded-t-3xl p-5 pb-safe space-y-3 animate-slide-up max-h-[82vh] flex flex-col" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-extrabold">운동 종목 추가</h3>
           <button onclick="closeModal('modal-add-ex')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold">✕</button>
@@ -694,7 +676,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- JAVASCRIPT APPLICATION LOGIC (Production Firebase REST)   -->
   <!-- ========================================================= -->
   <script>
     // ---------------------------------------------------------
@@ -719,7 +701,7 @@
       '여유로운 주말, 오늘도 건강한 하루 보내세요'
     ];
 
-    // 11-Tier Achievement Message Pools (Motivating + Witty Humor)
+    // 11-Tier Achievement Message Pools (44 Messages: Motivating + Witty Humor)
     const ACHIEVEMENT_TIERS = [
       {
         key: '0',
@@ -848,7 +830,6 @@
     }
 
     const state = {
-      isDemo: false,
       memberId: null,
       credKey: null,
       profile: null,
@@ -1038,7 +1019,7 @@
       state.achMsgOffset++;
       const el = document.getElementById('ach-message');
       el.classList.remove('animate-msg-pop');
-      void el.offsetWidth; // trigger reflow for clean animation replay
+      void el.offsetWidth;
       el.textContent = getAchievementMessage(ach.rate, ach.uniqueCount);
       el.classList.add('animate-msg-pop');
     }
@@ -1143,157 +1124,7 @@
     }
 
     // ---------------------------------------------------------
-    // 5. DEMO SAMPLE DATA
-    // ---------------------------------------------------------
-    function createDemoData() {
-      const today = new Date();
-      const y = today.getFullYear();
-      const m = String(today.getMonth() + 1).padStart(2, '0');
-      const dStr = (day) => `${y}-${m}-${String(day).padStart(2, '0')}`;
-      const todayDay = today.getDate();
-      const dSafe = (offset) => {
-        const dt = new Date(y, today.getMonth(), Math.max(1, todayDay - offset));
-        return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-      };
-
-      const catalog = {
-        machines: [
-          {
-            id: 'm_1', name: '스미스 머신 (스쿼트)', part: '하체',
-            image: 'https://placehold.co/400x260/1e293b/f8fafc?text=Smith+Machine',
-            mediaType: 'youtube', mediaUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-            desc: '1. 바벨 높이를 쇄골 아래로 맞춥니다.\n2. 발은 바보다 반 보 앞으로 두고 어깨너비로 벌립니다.\n3. 무릎이 발끝 방향을 향하도록 천천히 앉았다가 발바닥 전체로 밀며 일어납니다.'
-          },
-          {
-            id: 'm_2', name: '랫 풀다운 머신', part: '등',
-            image: 'https://placehold.co/400x260/0f172a/e2e8f0?text=Lat+Pulldown',
-            mediaType: 'gif', mediaUrl: 'https://placehold.co/480x270/2563eb/ffffff?text=Lat+Pulldown+GIF+Guide',
-            desc: '1. 무릎 패드를 허벅지에 단단히 고정합니다.\n2. 어깨너비보다 넓게 바를 잡고 가슴을 살짝 열어줍니다.\n3. 팔꿈치를 옆구리 아래로 당긴다는 느낌으로 쇄골 앞까지 당깁니다.'
-          },
-          {
-            id: 'm_3', name: '체스트 프레스 머신', part: '가슴',
-            image: 'https://placehold.co/400x260/1e3a8a/ffffff?text=Chest+Press',
-            mediaType: 'none', mediaUrl: '',
-            desc: '1. 의자 높이를 조절해 손잡이가 가슴 중앙선에 오도록 맞춥니다.\n2. 견갑골을 등받이에 고정하고 호흡을 내쉬며 앞으로 밀어냅니다.'
-          },
-          {
-            id: 'm_4', name: '인클라인 트레드밀', part: '유산소',
-            image: 'https://placehold.co/400x260/065f46/ffffff?text=Incline+Treadmill',
-            mediaType: 'none', mediaUrl: '',
-            desc: '경사 8~12%, 속도 4.5~5.5km/h로 25~30분간 걷는 지방 연소 유산소입니다.'
-          }
-        ],
-        exercises: [
-          { id: 'ex_1', name: '바벨 스쿼트', part: '하체', memo: '코어 힘 유지' },
-          { id: 'ex_2', name: '레그 프레스', part: '하체', memo: '무릎 완전 신전 주의' },
-          { id: 'ex_3', name: '랫 풀다운', part: '등', memo: '광배근 수축 집중' },
-          { id: 'ex_4', name: '시티드 로우', part: '등', memo: '허리 중립 유지' },
-          { id: 'ex_5', name: '벤치 프레스', part: '가슴', memo: '견갑 하강 고정' },
-          { id: 'ex_6', name: '덤벨 숄더 프레스', part: '어깨', memo: '팔꿈치 살짝 앞쪽' },
-          { id: 'ex_7', name: '인클라인 트레드밀', part: '유산소', memo: '경사10 / 속도5' },
-          { id: 'ex_8', name: '사이클 머신', part: '유산소', memo: '심박수 130 유지' }
-        ],
-        routines: [
-          {
-            id: 'rt_1', title: '🔥 하체 + 유산소 지방연소 루틴',
-            items: [
-              { exerciseId: 'ex_1', name: '바벨 스쿼트', part: '하체', isCardio: false, sets: 4, reps: 10 },
-              { exerciseId: 'ex_2', name: '레그 프레스', part: '하체', isCardio: false, sets: 3, reps: 12 },
-              { exerciseId: 'ex_7', name: '인클라인 트레드밀', part: '유산소', isCardio: true, intensity: '경사10/속도5', minutes: 25 }
-            ]
-          },
-          {
-            id: 'rt_2', title: '💪 상체 등·가슴 탄탄 루틴',
-            items: [
-              { exerciseId: 'ex_3', name: '랫 풀다운', part: '등', isCardio: false, sets: 4, reps: 12 },
-              { exerciseId: 'ex_5', name: '벤치 프레스', part: '가슴', isCardio: false, sets: 4, reps: 10 },
-              { exerciseId: 'ex_6', name: '덤벨 숄더 프레스', part: '어깨', isCardio: false, sets: 3, reps: 12 }
-            ]
-          }
-        ]
-      };
-
-      const profile = {
-        memberId: 'demo_member_01',
-        name: '김민수',
-        gender: 'M',
-        approved: true,
-        unlimited: false,
-        total: 30,
-        remaining: 14,
-        startDate: '2026-09-01',
-        weeklyGoal: 3,
-        weeklyGoalUpdatedAt: new Date().toISOString(),
-        customRoutine: {
-          comment: '민수 님! 지난주 스쿼트 자세가 아주 좋아졌어요 👍 이번 주 개인 운동은 하체 중량을 5kg 올려보고, 마무리 유산소 30분 꼭 챙겨주세요!',
-          updatedAt: new Date().toISOString(),
-          items: [
-            { exerciseId: 'ex_1', name: '바벨 스쿼트', part: '하체', isCardio: false, sets: 4, reps: 10 },
-            { exerciseId: 'ex_3', name: '랫 풀다운', part: '등', isCardio: false, sets: 3, reps: 12 },
-            { exerciseId: 'ex_7', name: '인클라인 트레드밀', part: '유산소', isCardio: true, intensity: '경사10/속도5', minutes: 30 }
-          ]
-        },
-        ptHistory: [
-          { sessionId: 'pt_1', date: dStr(2), time: '19:00', status: 'completed', deducted: true, absent: false },
-          { sessionId: 'pt_2', date: dStr(5), time: '19:00', status: 'completed', deducted: true, absent: false },
-          { sessionId: 'pt_3', date: dStr(Math.min(todayDay, 7)), time: '19:00', status: 'completed', deducted: true, absent: true },
-          { sessionId: 'pt_4', date: dStr(Math.min(todayDay, 9)), time: '20:00', status: 'canceled', deducted: false, absent: false }
-        ],
-        workoutLogs: {
-          wlog_demo_1: {
-            id: 'wlog_demo_1',
-            date: dSafe(6),
-            rating: 4,
-            ratingIcon: 'fire',
-            review: '오랜만에 스쿼트 했더니 허벅지가 불타네요!',
-            exercises: [
-              { exerciseId: 'ex_1', name: '바벨 스쿼트', part: '하체', isCardio: false, sets: [{ weight: 55, reps: 10 }, { weight: 60, reps: 10 }, { weight: 60, reps: 10 }] },
-              { exerciseId: 'ex_7', name: '인클라인 트레드밀', part: '유산소', isCardio: true, intensity: '경사8/속도5', minutes: 25 }
-            ],
-            trainerEmoji: '🔥',
-            trainerComment: '첫 개인 운동 완벽합니다! 다음엔 65kg 도전해봐요!',
-            feedbackUpdatedAt: new Date().toISOString(),
-            createdAt: new Date().toISOString()
-          },
-          wlog_demo_2: {
-            id: 'wlog_demo_2',
-            date: dSafe(3),
-            rating: 5,
-            ratingIcon: 'muscle',
-            review: '65kg 성공! 유산소까지 개운하게 마쳤습니다.',
-            exercises: [
-              { exerciseId: 'ex_1', name: '바벨 스쿼트', part: '하체', isCardio: false, sets: [{ weight: 60, reps: 10 }, { weight: 65, reps: 10 }, { weight: 65, reps: 10 }] },
-              { exerciseId: 'ex_3', name: '랫 풀다운', part: '등', isCardio: false, sets: [{ weight: 40, reps: 12 }, { weight: 45, reps: 12 }] },
-              { exerciseId: 'ex_7', name: '인클라인 트레드밀', part: '유산소', isCardio: true, intensity: '경사10/속도5', minutes: 30 }
-            ],
-            trainerEmoji: '👏',
-            trainerComment: '65kg 달성 축하드려요! 꾸준함이 최고입니다 💪',
-            feedbackUpdatedAt: new Date().toISOString(),
-            createdAt: new Date().toISOString()
-          },
-          wlog_demo_3: {
-            id: 'wlog_demo_3',
-            date: getTodayStr(),
-            rating: 5,
-            ratingIcon: 'vomit',
-            review: '오늘 하체 너무 힘들어서 토할 뻔했지만 70kg 성공!',
-            exercises: [
-              { exerciseId: 'ex_1', name: '바벨 스쿼트', part: '하체', isCardio: false, sets: [{ weight: 65, reps: 10 }, { weight: 70, reps: 10 }, { weight: 70, reps: 8 }] },
-              { exerciseId: 'ex_7', name: '인클라인 트레드밀', part: '유산소', isCardio: true, intensity: '경사10/속도5.2', minutes: 35 }
-            ],
-            trainerEmoji: '🏆',
-            trainerComment: '신기록 달성!! 다음 수업 때 자세 한번 더 체크해드릴게요.',
-            feedbackUpdatedAt: new Date().toISOString(),
-            createdAt: new Date().toISOString()
-          }
-        }
-      };
-
-      return { catalog, profile };
-    }
-
-    // ---------------------------------------------------------
-    // 6. FIREBASE REST API & AUTHENTICATION
+    // 5. FIREBASE REST API & AUTHENTICATION
     // ---------------------------------------------------------
     async function fbGet(path) {
       const res = await fetch(`${DB_URL}${path}`, { cache: 'no-store' });
@@ -1370,7 +1201,6 @@
         safeSet(STORAGE_KEYS.MEMBER_ID, lookup.memberId, !autoLogin);
         safeSet(STORAGE_KEYS.CRED_KEY, credKey, !autoLogin);
 
-        state.isDemo = false;
         state.memberId = lookup.memberId;
         state.credKey = credKey;
 
@@ -1384,28 +1214,6 @@
         btn.disabled = false;
         btn.innerHTML = '<span>로그인</span>';
       }
-    }
-
-    function enterDemoMode() {
-      const demo = createDemoData();
-      state.isDemo = true;
-      state.memberId = demo.profile.memberId;
-      state.profile = demo.profile;
-      state.catalog = demo.catalog;
-      stopPolling();
-      showMainApp();
-      renderAll();
-      showToast('체험 모드로 입장했습니다. 달성률 멘트를 탭하면 재밌는 문구가 바뀝니다!', 'success');
-    }
-
-    function exitDemoToLogin() {
-      state.isDemo = false;
-      state.memberId = null;
-      state.profile = null;
-      state.activeWorkout = null;
-      stopRestTimer();
-      stopAllCardioTimers();
-      showLoginScreen();
     }
 
     async function loadAllDataAndEnter() {
@@ -1432,7 +1240,7 @@
     }
 
     async function checkApprovalAndSync(silent = true) {
-      if (state.isDemo || !state.memberId) return;
+      if (!state.memberId) return;
       try {
         const [profile, catalog] = await Promise.all([
           fbGet(`/memberProfiles/${state.memberId}.json`),
@@ -1521,11 +1329,10 @@
     function showMainApp() {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('main-app').classList.remove('hidden');
-      document.getElementById('demo-banner').classList.toggle('hidden', !state.isDemo);
     }
 
     // ---------------------------------------------------------
-    // 7. NAVIGATION, HEADER & MYPAGE
+    // 6. NAVIGATION, HEADER & MYPAGE
     // ---------------------------------------------------------
     function renderAll() {
       renderHeader();
@@ -1580,22 +1387,7 @@
         </button>
       `).join('');
 
-      document.getElementById('mp-demo-controls').classList.toggle('hidden', !state.isDemo);
       document.getElementById('modal-mypage').classList.remove('hidden');
-    }
-
-    function setDemoGender(g) {
-      if (!state.isDemo || !state.profile) return;
-      state.profile.gender = g;
-      renderHeader();
-      showToast(`아바타가 ${g === 'M' ? '남성' : '여성'}으로 변경되었습니다.`);
-    }
-    function setDemoUnlimited(flag) {
-      if (!state.isDemo || !state.profile) return;
-      state.profile.unlimited = flag;
-      renderHeader();
-      openMyPage();
-      showToast(flag ? '무제한 이용권 표시로 변경되었습니다.' : '횟수제 이용권 표시로 변경되었습니다.');
     }
 
     async function updateWeeklyGoal(goal) {
@@ -1607,24 +1399,19 @@
       renderCalendarAndHome();
       renderGrowthTab();
 
-      if (!state.isDemo) {
-        try {
-          await Promise.all([
-            fbPut(`/memberProfiles/${state.memberId}/weeklyGoal.json`, goal),
-            fbPut(`/memberProfiles/${state.memberId}/weeklyGoalUpdatedAt.json`, nowIso)
-          ]);
-          showToast(`주간 개인 운동 다짐이 주 ${goal}회로 저장되었습니다.`, 'success');
-        } catch {
-          showToast('목표 저장에 실패했습니다.', 'error');
-        }
-      } else {
-        showToast(`[체험] 주간 다짐이 주 ${goal}회로 변경되었습니다.`, 'success');
+      try {
+        await Promise.all([
+          fbPut(`/memberProfiles/${state.memberId}/weeklyGoal.json`, goal),
+          fbPut(`/memberProfiles/${state.memberId}/weeklyGoalUpdatedAt.json`, nowIso)
+        ]);
+        showToast(`주간 개인 운동 다짐이 주 ${goal}회로 저장되었습니다.`, 'success');
+      } catch {
+        showToast('목표 저장에 실패했습니다.', 'error');
       }
     }
 
     async function manualSync() {
       closeModal('modal-mypage');
-      if (state.isDemo) return showToast('체험 모드에서는 로컬 샘플 데이터를 사용합니다.');
       await checkApprovalAndSync(false);
     }
 
@@ -1633,7 +1420,7 @@
     }
 
     // ---------------------------------------------------------
-    // 8. TAB 1: CALENDAR & MONTHLY ACHIEVEMENT
+    // 7. TAB 1: CALENDAR & MONTHLY ACHIEVEMENT
     // ---------------------------------------------------------
     function getWorkoutLogsArray() {
       return toArray(state.profile?.workoutLogs).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -1824,7 +1611,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9. SHARED SATISFACTION PICKER (SMALL SETTING CHIPS vs LARGE SCORE BUTTONS)
+    // 8. SHARED SATISFACTION PICKER (SMALL SETTING CHIPS vs LARGE SCORE BUTTONS)
     // ---------------------------------------------------------
     function renderRatingPicker(prefix, currentIcon, currentRating, onIconSelectFn, onRatingSelectFn) {
       document.getElementById(`${prefix}-rating-score`).textContent = `${currentRating} / 5점`;
@@ -1878,7 +1665,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. CALENDAR DATE LOG ADD / EDIT MODAL
+    // 9. CALENDAR DATE LOG ADD / EDIT MODAL
     // ---------------------------------------------------------
     function openDateLogEditor(logId) {
       const existing = logId && state.profile?.workoutLogs ? state.profile.workoutLogs[logId] : null;
@@ -2090,22 +1877,20 @@
       // Preserve trainer feedback fields cleanly when editing
       const mergedLocal = existing ? { ...existing, ...payload } : payload;
 
+      try {
+        if (isEdit) {
+          await fbPatch(`/memberProfiles/${state.memberId}/workoutLogs/${logId}.json`, payload);
+        } else {
+          await fbPut(`/memberProfiles/${state.memberId}/workoutLogs/${logId}.json`, payload);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('서버 저장에 실패했습니다. 잠시 후 다시 시도해주세요.', 'error');
+        return;
+      }
+
       if (!state.profile.workoutLogs) state.profile.workoutLogs = {};
       state.profile.workoutLogs[logId] = mergedLocal;
-
-      if (!state.isDemo) {
-        try {
-          if (isEdit) {
-            await fbPatch(`/memberProfiles/${state.memberId}/workoutLogs/${logId}.json`, payload);
-          } else {
-            await fbPut(`/memberProfiles/${state.memberId}/workoutLogs/${logId}.json`, payload);
-          }
-        } catch (err) {
-          console.error(err);
-          showToast('서버 저장에 실패했습니다. 잠시 후 다시 시도해주세요.', 'error');
-          return;
-        }
-      }
 
       closeModal('modal-date-editor');
       const [yy, mm] = dateStr.split('-').map(Number);
@@ -2117,7 +1902,7 @@
     }
 
     // ---------------------------------------------------------
-    // 11. TAB 2: WORKOUT SELECTION & ACTIVE EXECUTION
+    // 10. TAB 2: WORKOUT SELECTION & ACTIVE EXECUTION
     // ---------------------------------------------------------
     function renderWorkoutTab() {
       const hasActive = Boolean(state.activeWorkout);
@@ -2382,7 +2167,6 @@
       if (!aw) return;
       document.getElementById('active-workout-title').textContent = aw.title;
 
-      // Progress calculation
       let totalSteps = 0, doneSteps = 0;
       aw.exercises.forEach(ex => {
         if (ex.isCardio) { totalSteps++; if (ex.done) doneSteps++; }
@@ -2825,18 +2609,16 @@
         createdAt: new Date().toISOString()
       };
 
+      try {
+        await fbPut(`/memberProfiles/${state.memberId}/workoutLogs/${logId}.json`, logObj);
+      } catch (err) {
+        console.error(err);
+        showToast('기록 저장에 실패했습니다. 네트워크를 확인해주세요.', 'error');
+        return;
+      }
+
       if (!state.profile.workoutLogs) state.profile.workoutLogs = {};
       state.profile.workoutLogs[logId] = logObj;
-
-      if (!state.isDemo) {
-        try {
-          await fbPut(`/memberProfiles/${state.memberId}/workoutLogs/${logId}.json`, logObj);
-        } catch (err) {
-          console.error(err);
-          showToast('기록 저장에 실패했습니다. 네트워크를 확인해주세요.', 'error');
-          return;
-        }
-      }
 
       stopRestTimer();
       stopAllCardioTimers();
@@ -2851,7 +2633,7 @@
     }
 
     // ---------------------------------------------------------
-    // 12. TAB 3: MACHINE & EXERCISE GUIDE
+    // 11. TAB 3: MACHINE & EXERCISE GUIDE
     // ---------------------------------------------------------
     function renderMachines() {
       const machines = state.catalog.machines || [];
@@ -2942,7 +2724,7 @@
     }
 
     // ---------------------------------------------------------
-    // 13. TAB 4: GROWTH & ACHIEVEMENT DASHBOARD
+    // 12. TAB 4: GROWTH & ACHIEVEMENT DASHBOARD
     // ---------------------------------------------------------
     function renderGrowthTab() {
       if (!state.profile) return;
@@ -3110,13 +2892,13 @@
     }
 
     // ---------------------------------------------------------
-    // 14. APP INITIALIZATION, VISIBILITY SYNC & PWA SERVICE WORKER
+    // 13. APP INITIALIZATION, VISIBILITY SYNC & PWA SERVICE WORKER
     // ---------------------------------------------------------
     async function initApp() {
       initTheme();
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && state.memberId && !state.isDemo) {
+        if (document.visibilityState === 'visible' && state.memberId) {
           checkApprovalAndSync(true);
         }
       });
