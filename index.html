@@ -128,10 +128,10 @@
       display: none !important;
     }
 
-    /* App Shell: Natural vertical document scroll */
+    /* App Shell */
     #app-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
@@ -157,7 +157,7 @@
       transform: translateX(-50%);
       z-index: 200;
       width: calc(100% - 32px);
-      max-width: 448px;
+      max-width: 488px;
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -806,6 +806,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 13px;
+      word-break: keep-all;
     }
 
     .badge {
@@ -877,7 +878,7 @@
     }
     .log-ex-row:last-child { border-bottom: none; }
 
-    /* High-visibility right pills: Cardio (Emerald Green) vs Weight (Royal Blue) */
+    /* High-visibility right pills */
     .log-pill-cardio {
       display: inline-flex;
       align-items: center;
@@ -1000,7 +1001,6 @@
       color: #ffffff;
     }
 
-    /* High-readability exercise pick cards with left accent bar */
     .pick-card {
       position: relative;
       width: 100%;
@@ -1096,7 +1096,7 @@
       transform: translateX(-50%);
       bottom: calc(74px + env(safe-area-inset-bottom));
       width: calc(100% - 32px);
-      max-width: 448px;
+      max-width: 488px;
       z-index: 40;
     }
 
@@ -1169,7 +1169,7 @@
       transform: translateX(-50%);
       bottom: calc(74px + env(safe-area-inset-bottom));
       width: calc(100% - 24px);
-      max-width: 456px;
+      max-width: 496px;
       background: #0f172a;
       color: #ffffff;
       border-radius: 20px;
@@ -1193,7 +1193,7 @@
     .rest-btn.blue { background: #2563eb; }
     .rest-btn.red { background: #dc2626; }
 
-    /* ================= TAB 3: 운동 찾기 (3 View Modes) ================= */
+    /* ================= TAB 3: 운동 찾기 ================= */
     .view-switcher-row {
       display: flex;
       justify-content: flex-end;
@@ -1223,7 +1223,6 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* Mode 1: 2열 */
     .machine-list-grid2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1275,7 +1274,6 @@
       word-break: keep-all;
     }
 
-    /* Mode 2: 대형 1열 */
     .machine-list-large1 {
       display: flex;
       flex-direction: column;
@@ -1334,7 +1332,6 @@
       overflow: hidden;
     }
 
-    /* Mode 3: 목록 (썸네일 없는 1열) */
     .machine-list-compact {
       display: flex;
       flex-direction: column;
@@ -1391,7 +1388,6 @@
       flex-shrink: 0;
     }
 
-    /* Machine Detail Modal (Data-Saving Viewer) */
     .viewer-stage {
       width: 100%;
       min-height: 220px;
@@ -1520,10 +1516,10 @@
       color: var(--text);
     }
 
-    /* ================= TAB 4: GROWTH ================= */
-    .kpi-grid {
+    /* ================= TAB 4: GROWTH & INTERACTIVE CHART ================= */
+    .kpi-grid-4 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
@@ -1531,34 +1527,164 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 14px 10px;
+      padding: 13px 12px;
       text-align: center;
       box-shadow: var(--shadow-sm);
     }
 
     .kpi-label {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--muted);
     }
 
     .kpi-val {
       margin-top: 4px;
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
       letter-spacing: -0.02em;
     }
 
+    .growth-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .growth-mini-card {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .growth-mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .growth-mini-val {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+    }
+
+    .growth-metric-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 3px;
+    }
+
+    .gm-tab-btn {
+      height: 32px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .gm-tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cardio-trend-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chip.cardio-tint:not(.active) {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.32);
+      color: var(--green);
+    }
+
+    .chip.cardio-tint.active {
+      background: var(--green-bright);
+      border-color: var(--green-bright);
+      color: #ffffff;
+    }
+
+    .chip.strength-tint:not(.active) {
+      background: var(--primary-soft);
+      border-color: rgba(37, 99, 235, 0.25);
+      color: var(--primary);
+    }
+
+    .cardio-quick-btn {
+      height: 38px;
+      padding: 0 9px;
+      border-radius: 11px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
     .chart-box {
       width: 100%;
-      min-height: 160px;
       background: var(--card-sub);
-      border-radius: 16px;
-      padding: 12px 8px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 8px 8px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
+
+    .chart-single-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .inspector-box {
+      background: var(--primary-soft);
+      border: 1.5px solid rgba(37, 99, 235, 0.25);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspector-box.cardio {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .delta-up { color: #059669; font-weight: 800; }
+    .delta-down { color: #dc2626; font-weight: 800; }
+    .delta-same { color: var(--muted); font-weight: 700; }
+    [data-theme="dark"] .delta-up { color: #34d399; }
+    [data-theme="dark"] .delta-down { color: #f87171; }
 
     /* ================= BOTTOM NAVIGATION ================= */
     .bottom-nav {
@@ -1567,7 +1693,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       z-index: 50;
       background: var(--nav-bg);
       backdrop-filter: blur(14px);
@@ -1625,7 +1751,7 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       max-height: 90dvh;
       background: var(--card);
       border-radius: 26px 26px 0 0;
@@ -1915,7 +2041,7 @@
           <div class="header-info">
             <div class="header-name-row">
               <span id="header-name" class="header-name">회원 님</span>
-              <span id="header-pt-badge" class="pt-pill">PT 잔여 0회</span>
+              <span id="header-pt-badge" class="pt-pill">잔여 0회</span>
             </div>
             <p id="header-greeting" class="header-greeting"></p>
           </div>
@@ -2045,11 +2171,16 @@
           <div id="machine-list"></div>
         </section>
 
-        <!-- TAB 4: 성장 기록 -->
+        <!-- TAB 4: 성장 기록 (고도화) -->
         <section id="tab-growth" class="tab-panel hidden">
-          <div class="kpi-grid">
+          <div class="page-title-row">
+            <h2 class="page-title">성장 기록</h2>
+            <span id="growth-total-badge" class="badge blue">0종목</span>
+          </div>
+
+          <div class="kpi-grid-4">
             <div class="kpi-card">
-              <div class="kpi-label">총 개인 운동</div>
+              <div class="kpi-label">누적 개인운동</div>
               <div id="kpi-total-days" class="kpi-val" style="color:var(--green);">0일</div>
             </div>
             <div class="kpi-card">
@@ -2057,22 +2188,52 @@
               <div id="kpi-month-rate" class="kpi-val" style="color:var(--primary);">0%</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">기록한 종목 수</div>
-              <div id="kpi-ex-count" class="kpi-val" style="color:var(--indigo);">0종</div>
+              <div class="kpi-label">누적 출석 횟수</div>
+              <div id="kpi-pt-done" class="kpi-val" style="color:var(--indigo);">0회</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">총 기록 종목 수</div>
+              <div id="kpi-ex-count" class="kpi-val" style="color:var(--purple);">0종</div>
             </div>
           </div>
 
           <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <h3 style="margin:0;font-size:15px;font-weight:800;">종목별 성장 그래프</h3>
-              <div id="growth-metric-toggle" class="hidden" style="display:flex;gap:4px;background:var(--card-sub);padding:3px;border-radius:10px;">
-                <button type="button" class="chip gm-btn" data-gm="maxWeight" style="padding:4px 9px;font-size:11px;border:none;" onclick="setGrowthMetric('maxWeight')">최고 중량(kg)</button>
-                <button type="button" class="chip gm-btn" data-gm="volume" style="padding:4px 9px;font-size:11px;border:none;" onclick="setGrowthMetric('volume')">총 볼륨(kg)</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <h3 style="margin:0;font-size:16px;font-weight:900;">종목별 성장 그래프</h3>
+              <div id="growth-type-filters" style="display:flex;gap:4px;">
+                <button type="button" class="chip gt-btn active" data-gtype="all" style="padding:4px 10px;font-size:11.5px;" onclick="setGrowthTypeFilter('all')">전체</button>
+                <button type="button" class="chip gt-btn" data-gtype="strength" style="padding:4px 10px;font-size:11.5px;" onclick="setGrowthTypeFilter('strength')">근력</button>
+                <button type="button" class="chip gt-btn" data-gtype="cardio" style="padding:4px 10px;font-size:11.5px;" onclick="setGrowthTypeFilter('cardio')">유산소</button>
               </div>
             </div>
+
+            <select id="growth-exercise-select" class="input-box hidden" style="height:40px;font-size:13.5px;font-weight:700;" onchange="selectGrowthExercise(this.value)"></select>
             <div id="growth-exercise-chips" class="chip-row"></div>
+
+            <!-- 선택 종목 4종 요약 미니 카드 -->
+            <div id="growth-mini-summary" class="growth-mini-grid hidden"></div>
+
+            <!-- 유산소 전용 배지 -->
+            <div id="growth-cardio-badge" class="cardio-trend-badge hidden">🏃 유산소 시간 추이 (분)</div>
+
+            <!-- 근력 3종 지표 전환 탭 -->
+            <div id="growth-metric-toggle" class="growth-metric-tabs hidden">
+              <button type="button" class="gm-tab-btn" data-gm="maxWeight" onclick="setGrowthMetric('maxWeight')">최고 중량(kg)</button>
+              <button type="button" class="gm-tab-btn" data-gm="volume" onclick="setGrowthMetric('volume')">총 볼륨(kg)</button>
+              <button type="button" class="gm-tab-btn" data-gm="totalReps" onclick="setGrowthMetric('totalReps')">총 반복수(회)</button>
+            </div>
+
+            <!-- 인터랙티브 SVG 라인 + 그라데이션 영역 차트 -->
             <div id="growth-chart-box" class="chart-box"></div>
-            <div id="growth-history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+            <!-- 선택 날짜 상세 인스펙터 -->
+            <div id="growth-inspector" class="hidden"></div>
+
+            <!-- 날짜별 상세 기록 히스토리 리스트 -->
+            <div id="growth-history-section" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:13px;font-weight:800;color:var(--muted);padding-left:2px;">날짜별 상세 기록</div>
+              <div id="growth-history-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
           </div>
         </section>
       </main>
@@ -2159,7 +2320,7 @@
       </div>
     </div>
 
-    <!-- Exercise / Machine Detail Modal (Data-Saving On-Demand Viewer) -->
+    <!-- Exercise / Machine Detail Modal -->
     <div id="modal-machine" class="modal-backdrop hidden" onclick="closeMachineModal()">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -2384,7 +2545,7 @@
         ]
       },
       {
-        match: function(r) { return r >= 1 && r <= 15; },
+        match: function(r) { return r >= 1 && r <= 19; },
         messages: [
           '드디어 시동이 걸렸어요! 👟\n첫 발자국만으로도 정말 멋져요',
           '시작이 반이면 벌써 50%죠?\n(트레이너: 그건 아닌데요 🤨)',
@@ -2393,7 +2554,7 @@
         ]
       },
       {
-        match: function(r) { return r >= 16 && r <= 30; },
+        match: function(r) { return r >= 20 && r <= 39; },
         messages: [
           '워밍업 완료! 🔥\n이제 본격적으로 땀 흘릴 시간!',
           '어라, 생각보다 잘 나오시네요?\n트레이너가 슬슬 기대하는 중 😏',
@@ -2402,25 +2563,16 @@
         ]
       },
       {
-        match: function(r) { return r >= 31 && r <= 45; },
+        match: function(r) { return r >= 40 && r <= 59; },
         messages: [
           '오호라~ 꽤 꾸준한데요? 👀\n거울 속 라인이 달라질 시기!',
           '운동은 절대 배신하지 않아요!\n(어젯밤 야식은 배신하지만 🍕)',
-          '헬스장 출입문이 회원님을\n반기기 시작했습니다 🚪✨',
-          '차곡차곡 멋지게 쌓이는 중 🚀\n조금만 더 달리면 벌써 절반!'
+          '딱 절반 가까이 돌파했어요! 😂\n여기서 멈추면 근육이 서운해요',
+          '차곡차곡 멋지게 쌓이는 중 🚀\n반환점을 신나게 넘어볼까요?'
         ]
       },
       {
-        match: function(r) { return r >= 46 && r <= 60; },
-        messages: [
-          '딱 절반 돌파했습니다! 😂\n여기서 멈추면 근육이 서운해요',
-          '반환점을 멋지게 통과했어요 😊\n트레이너가 흐뭇하게 보는 중!',
-          '이제부터가 진짜 승부예요 🏃\n신나게 60% 넘어 달려볼까요?',
-          '절반 이상 해낸 나 자신 최고 🥛\n오늘 단백질 한 스쿱 추가 인정!'
-        ]
-      },
-      {
-        match: function(r) { return r >= 61 && r <= 75; },
+        match: function(r) { return r >= 60 && r <= 74; },
         messages: [
           '페이스가 미쳤는데요?! 🔥\n이 정도면 헬스장 단골 인증각!',
           '근육들이 수군거리는 중 💬\n"주인님 요즘 좀 치시네요?"',
@@ -2429,7 +2581,7 @@
         ]
       },
       {
-        match: function(r) { return r >= 76 && r <= 90; },
+        match: function(r) { return r >= 75 && r <= 89; },
         messages: [
           '거의 다 왔어요! 😱\n포기하면 꿈에서 스쿼트 시켜요',
           '목표가 눈앞에 아른거려요 🏆\n몇 번만 더 찍으면 이번 달 완주!',
@@ -2438,7 +2590,7 @@
         ]
       },
       {
-        match: function(r) { return r >= 91 && r <= 99; },
+        match: function(r) { return r >= 90 && r <= 99; },
         messages: [
           '99%에서 멈추는 건 불법! 🚨\n딱 한 번만 더 가서 100% 찍어요!',
           '결승선 1m 앞입니다 ⚡\n안 뛰면 평생 이불킥 각이에요!',
@@ -2447,7 +2599,7 @@
         ]
       },
       {
-        match: function(r) { return r >= 100 && r <= 115; },
+        match: function(r) { return r === 100; },
         messages: [
           '🎉 목표 100% 완벽 달성! 👏\n트레이너가 기립박수 치는 중!',
           '목표 클리어했습니다 🥩\n오늘은 당당하게 맛있는 거 드세요',
@@ -2456,7 +2608,16 @@
         ]
       },
       {
-        match: function(r) { return r >= 116 && r <= 125; },
+        match: function(r) { return r >= 101 && r <= 114; },
+        messages: [
+          '100%를 넘겨버렸네요! 🔥\n보너스 근성장이 적립 중입니다',
+          '목표 초과 달성 시작! 🚀\n오늘의 땀은 내일의 자신감!',
+          '트레이너가 엄지 척 올리는 중 👍\n이 열정이면 뭐든 해내겠어요',
+          '초과 달성 구간 돌파! ✨\n컨디션 조절도 잊지 마세요'
+        ]
+      },
+      {
+        match: function(r) { return r >= 115 && r <= 125; },
         messages: [
           '목표 초과 달성! 🏠😂\n헬스장에 월세 내고 사시나요?',
           '115%를 가볍게 돌파했어요 🔥\n이 열정이면 근성장 무조건이죠!',
@@ -2518,8 +2679,13 @@
       machinePart: '전체',
       machineViewMode: 'grid2',
       machineModal: { parsed: null, mode: 'image', imgIdx: 0 },
-      growthSelectedEx: null,
+      growthTypeFilter: 'all',
+      growthSelectedKey: null,
       growthMetric: 'maxWeight',
+      growthMetricManual: false,
+      growthSelectedPointIdx: -1,
+      growthCurrentRecords: [],
+      growthCurrentIsCardio: false,
       pollTimer: null
     };
 
@@ -2552,6 +2718,111 @@
       if (Array.isArray(v)) return v.filter(Boolean);
       if (typeof v === 'object') return Object.values(v).filter(Boolean);
       return [];
+    }
+
+    function parseNum(v) {
+      if (typeof v === 'number') return isFinite(v) ? v : 0;
+      var cleaned = String(v == null ? '' : v).replace(/[^0-9.]/g, '');
+      var n = parseFloat(cleaned);
+      return isFinite(n) ? n : 0;
+    }
+
+    function normalizeExerciseKey(name) {
+      return String(name || '').trim().replace(/\s+/g, '').toLowerCase();
+    }
+
+    function findCatalogExerciseMeta(ex) {
+      if (!ex) return null;
+      var exId = String(ex.exerciseId || ex.id || '').trim();
+      var exKey = normalizeExerciseKey(ex.name);
+      var catalogList = (state.catalog && state.catalog.exercises) ? state.catalog.exercises : [];
+
+      for (var i = 0; i < catalogList.length; i++) {
+        var c = catalogList[i];
+        if (!c) continue;
+        if (exId && String(c.id || '') === exId) return c;
+        if (exKey && normalizeExerciseKey(c.name) === exKey) return c;
+      }
+
+      var routines = (state.catalog && state.catalog.routines) ? state.catalog.routines : [];
+      for (var r = 0; r < routines.length; r++) {
+        var items = toArray(routines[r] && routines[r].items);
+        for (var j = 0; j < items.length; j++) {
+          var it = items[j];
+          if (!it) continue;
+          if (exId && String(it.exerciseId || it.id || '') === exId) return it;
+          if (exKey && normalizeExerciseKey(it.name) === exKey) return it;
+        }
+      }
+
+      var customItems = toArray(state.profile && state.profile.customRoutine && state.profile.customRoutine.items);
+      for (var k = 0; k < customItems.length; k++) {
+        var ci = customItems[k];
+        if (!ci) continue;
+        if (exId && String(ci.exerciseId || ci.id || '') === exId) return ci;
+        if (exKey && normalizeExerciseKey(ci.name) === exKey) return ci;
+      }
+      return null;
+    }
+
+    function isCardioExercise(ex) {
+      if (!ex || typeof ex !== 'object') return false;
+      if (ex.isCardio === true || ex.isCardio === 'true' || ex.isCardio === 1 || ex.isCardio === '1') return true;
+      var partStr = String(ex.part || '').replace(/\s+/g, '');
+      if (partStr.indexOf('유산소') !== -1 || /cardio/i.test(partStr)) return true;
+
+      var meta = findCatalogExerciseMeta(ex);
+      if (meta) {
+        if (meta.isCardio === true || meta.isCardio === 'true' || meta.isCardio === 1) return true;
+        var mPart = String(meta.part || '').replace(/\s+/g, '');
+        if (mPart.indexOf('유산소') !== -1 || /cardio/i.test(mPart)) return true;
+      }
+
+      var setsArr = toArray(ex.sets);
+      if (setsArr.length === 0) {
+        var hasCardioField =
+          ex.minutes != null ||
+          ex.duration != null ||
+          ex.time != null ||
+          ex.targetMinutes != null ||
+          ex.min != null ||
+          (ex.intensity != null && String(ex.intensity).trim() !== '');
+        if (hasCardioField) return true;
+      }
+      return false;
+    }
+
+    function getCardioMinutes(ex) {
+      if (!ex || typeof ex !== 'object') return 0;
+      var candidates = [ex.minutes, ex.duration, ex.time, ex.targetMinutes, ex.min];
+      for (var i = 0; i < candidates.length; i++) {
+        var raw = candidates[i];
+        if (raw == null || String(raw).trim() === '') continue;
+        if (typeof raw === 'number') return isFinite(raw) ? Math.max(0, raw) : 0;
+
+        var s = String(raw).trim();
+        // 1) "1시간 30분" or "1시간"
+        var hm = s.match(/(\d+(?:\.\d+)?)\s*시간(?:\s*(\d+(?:\.\d+)?)\s*분?)?/);
+        if (hm) {
+          var hrs = parseFloat(hm[1]) || 0;
+          var mins = parseFloat(hm[2]) || 0;
+          return Math.max(0, Math.round((hrs * 60 + mins) * 10) / 10);
+        }
+        // 2) "HH:MM:SS" or "MM:SS"
+        if (s.indexOf(':') !== -1) {
+          var parts = s.split(':').map(function(p) { return parseFloat(p) || 0; });
+          if (parts.length === 3) {
+            return Math.max(0, Math.round((parts[0] * 60 + parts[1] + parts[2] / 60) * 10) / 10);
+          }
+          if (parts.length === 2) {
+            return Math.max(0, Math.round((parts[0] + parts[1] / 60) * 10) / 10);
+          }
+        }
+        // 3) Numeric or "30분" / "45.5분"
+        var n = parseNum(s);
+        if (isFinite(n)) return Math.max(0, n);
+      }
+      return 0;
     }
 
     function getTodayStr() {
@@ -2595,7 +2866,7 @@
 
     function formatCardioSummary(intensity, minutes) {
       var cleanInt = String(intensity || '').trim();
-      var mins = Number(minutes) || 0;
+      var mins = parseNum(minutes);
       return cleanInt ? ('강도: ' + cleanInt + ' · ' + mins + '분') : (mins + '분');
     }
 
@@ -3075,7 +3346,7 @@
       if (!p) return;
       document.getElementById('header-avatar').innerHTML = getGenderAvatarSvg(p.gender);
       document.getElementById('header-name').textContent = (p.name || '회원') + ' 님';
-      document.getElementById('header-pt-badge').textContent = p.unlimited ? 'PT' : ('PT 잔여 ' + (p.remaining != null ? p.remaining : 0) + '회');
+      document.getElementById('header-pt-badge').textContent = p.unlimited ? 'PT' : ('잔여 ' + (p.remaining != null ? p.remaining : 0) + '회');
       document.getElementById('header-greeting').textContent = DAILY_GREETINGS[new Date().getDay()] || DAILY_GREETINGS[0];
     }
 
@@ -3143,7 +3414,26 @@
     // 7. TAB 1: CALENDAR & ACHIEVEMENT
     // ---------------------------------------------------------
     function getWorkoutLogsArray() {
-      return toArray(state.profile && state.profile.workoutLogs).sort(function(a, b) {
+      if (!state.profile || !state.profile.workoutLogs) return [];
+      var raw = state.profile.workoutLogs;
+      var arr = [];
+      if (Array.isArray(raw)) {
+        raw.forEach(function(item, idx) {
+          if (item && typeof item === 'object') {
+            if (!item.id) item.id = 'wlog_' + idx;
+            arr.push(item);
+          }
+        });
+      } else if (typeof raw === 'object') {
+        Object.keys(raw).forEach(function(k) {
+          var item = raw[k];
+          if (item && typeof item === 'object') {
+            if (!item.id) item.id = k;
+            arr.push(item);
+          }
+        });
+      }
+      return arr.sort(function(a, b) {
         return String(b.date || '').localeCompare(String(a.date || ''));
       });
     }
@@ -3246,7 +3536,6 @@
 
       var html = '';
 
-      // Session History (No "PT" prefix, No 차감/미차감)
       pts.forEach(function(pt) {
         var badge = '';
         if (pt.status === 'canceled') badge = '<span class="badge red">🔴 취소</span>';
@@ -3258,25 +3547,24 @@
           '<span style="font-size:18px;">📋</span></div>';
       });
 
-      // Personal Workout Logs (Cardio = Emerald Green pill, Weight = Royal Blue set pill + set chips)
       logs.forEach(function(log) {
         var emoji = getRatingEmoji(log.ratingIcon);
         var count = Math.max(1, Math.min(5, Number(log.rating) || 5));
         var stars = emoji.repeat(count);
 
         var exHtml = toArray(log.exercises).map(function(ex) {
-          if (ex.isCardio || ex.part === '유산소') {
+          if (isCardioExercise(ex)) {
             return '<div class="log-ex-row" style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
               '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">' +
                 '<strong style="font-size:13.5px;color:var(--text-strong);">🏃 ' + esc(ex.name) + '</strong>' +
                 '<span class="badge xs green">유산소</span>' +
               '</div>' +
-              '<span class="log-pill-cardio">' + esc(formatCardioSummary(ex.intensity, ex.minutes)) + '</span></div>';
+              '<span class="log-pill-cardio">' + esc(formatCardioSummary(ex.intensity, getCardioMinutes(ex))) + '</span></div>';
           }
           var sets = toArray(ex.sets);
           var ps = getPartStyle(ex.part);
           var chipsHtml = sets.map(function(s, idx) {
-            return '<span class="log-set-chip">' + (idx + 1) + '세트 ' + esc(s.weight + 'kg×' + s.reps) + '</span>';
+            return '<span class="log-set-chip">' + (idx + 1) + '세트 ' + esc(parseNum(s.weight) + 'kg×' + parseNum(s.reps)) + '</span>';
           }).join('');
           return '<div class="log-ex-row">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
@@ -3358,7 +3646,7 @@
         ratingIcon: existing ? (existing.ratingIcon || 'star') : 'star',
         review: existing ? (existing.review || '') : '',
         exercises: existing ? toArray(existing.exercises).map(function(ex) {
-          var isCardio = Boolean(ex.isCardio || ex.part === '유산소');
+          var isCardio = isCardioExercise(ex);
           if (isCardio) {
             return {
               exerciseId: ex.exerciseId || '',
@@ -3366,7 +3654,7 @@
               part: '유산소',
               isCardio: true,
               intensity: String(ex.intensity || ''),
-              minutes: Number(ex.minutes) || 20
+              minutes: getCardioMinutes(ex) || 30
             };
           }
           return {
@@ -3375,7 +3663,7 @@
             part: ex.part || '기타',
             isCardio: false,
             sets: toArray(ex.sets).length
-              ? toArray(ex.sets).map(function(s) { return { weight: Number(s.weight) || 0, reps: Number(s.reps) || 10 }; })
+              ? toArray(ex.sets).map(function(s) { return { weight: parseNum(s.weight), reps: parseNum(s.reps) || 10 }; })
               : [{ weight: 20, reps: 10 }]
           };
         }) : []
@@ -3457,12 +3745,12 @@
     function updateEditorCardio(exIdx, field, val) {
       var ex = state.dateEditor.exercises[exIdx];
       if (!ex) return;
-      ex[field] = field === 'minutes' ? Math.max(0, Number(val) || 0) : val;
+      ex[field] = field === 'minutes' ? Math.max(0, parseNum(val)) : val;
     }
     function updateEditorSet(exIdx, sIdx, field, val) {
       var s = state.dateEditor.exercises[exIdx] && state.dateEditor.exercises[exIdx].sets[sIdx];
       if (!s) return;
-      s[field] = Math.max(0, Number(val) || 0);
+      s[field] = Math.max(0, parseNum(val));
     }
     function addEditorSet(exIdx) {
       var ex = state.dateEditor.exercises[exIdx];
@@ -3526,7 +3814,7 @@
             part: '유산소',
             isCardio: true,
             intensity: String(ex.intensity || '').trim(),
-            minutes: Math.max(1, Number(ex.minutes) || 1)
+            minutes: Math.max(1, parseNum(ex.minutes) || 1)
           };
         }
         return {
@@ -3534,7 +3822,7 @@
           name: ex.name,
           part: ex.part || '기타',
           isCardio: false,
-          sets: ex.sets.map(function(s) { return { weight: Number(s.weight) || 0, reps: Math.max(1, Number(s.reps) || 1) }; })
+          sets: ex.sets.map(function(s) { return { weight: parseNum(s.weight), reps: Math.max(1, parseNum(s.reps) || 1) }; })
         };
       });
 
@@ -3547,6 +3835,13 @@
         exercises: cleaned,
         createdAt: (existing && existing.createdAt) ? existing.createdAt : new Date().toISOString()
       };
+
+      // Preserve trainer feedback fields if editing
+      if (existing) {
+        if (existing.trainerComment !== undefined) payload.trainerComment = existing.trainerComment;
+        if (existing.trainerEmoji !== undefined) payload.trainerEmoji = existing.trainerEmoji;
+        if (existing.feedbackUpdatedAt !== undefined) payload.feedbackUpdatedAt = existing.feedbackUpdatedAt;
+      }
 
       try {
         if (isEdit) {
@@ -3704,8 +3999,8 @@
       var selected = (state.catalog.exercises || []).filter(function(e) { return state.pickedIds.has(e.id); });
       if (!selected.length) return;
       var items = selected.map(function(e) {
-        return e.part === '유산소'
-          ? { exerciseId: e.id, name: e.name, part: '유산소', isCardio: true, intensity: '', minutes: 20 }
+        return isCardioExercise(e)
+          ? { exerciseId: e.id, name: e.name, part: '유산소', isCardio: true, intensity: '', minutes: 30 }
           : { exerciseId: e.id, name: e.name, part: e.part || '기타', isCardio: false, sets: 3, reps: 10 };
       });
       state.pickedIds.clear();
@@ -3718,7 +4013,7 @@
         var exs = toArray(logs[i].exercises);
         for (var j = 0; j < exs.length; j++) {
           if (exs[j].name === name && !exs[j].isCardio && toArray(exs[j].sets).length) {
-            var w = Number(exs[j].sets[0].weight);
+            var w = parseNum(exs[j].sets[0].weight);
             if (w > 0) return w;
           }
         }
@@ -3727,9 +4022,9 @@
     }
 
     function createActiveExerciseObj(item) {
-      var isCardio = Boolean(item.isCardio || item.part === '유산소');
+      var isCardio = isCardioExercise(item);
       if (isCardio) {
-        var mins = Math.max(1, Number(item.minutes) || 20);
+        var mins = getCardioMinutes(item) || 30;
         return {
           exerciseId: item.exerciseId || item.id || '',
           name: item.name,
@@ -3743,8 +4038,8 @@
           running: false
         };
       }
-      var setCount = Math.max(1, Number(item.sets) || 3);
-      var reps = Math.max(1, Number(item.reps) || 10);
+      var setCount = Math.max(1, parseNum(item.sets) || 3);
+      var reps = Math.max(1, parseNum(item.reps) || 10);
       var defW = findLastWeightForExercise(item.name);
       var sets = [];
       for (var i = 0; i < setCount; i++) sets.push({ weight: defW, reps: reps, done: false });
@@ -3796,14 +4091,18 @@
 
       document.getElementById('active-exercises-container').innerHTML = aw.exercises.map(function(ex, exIdx) {
         if (ex.isCardio) {
-          return '<div class="card" style="display:flex;flex-direction:column;gap:10px;' + (ex.done ? 'border-color:var(--green-bright);' : '') + '">' +
+          return '<div class="card" style="display:flex;flex-direction:column;gap:12px;' + (ex.done ? 'border-color:var(--green-bright);' : '') + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;">' +
               '<div><span class="badge green">유산소</span> <strong style="font-size:15px;">' + esc(ex.name) + '</strong></div>' +
               '<button type="button" style="color:var(--muted);font-weight:800;" onclick="removeActiveExercise(' + exIdx + ')">✕</button>' +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:8px;">' +
+            '<div style="display:grid;grid-template-columns:1.15fr 1fr;gap:8px;align-items:end;">' +
               '<div><label class="field-label">강도</label><input class="input-box" style="height:38px;font-size:13px;" type="text" placeholder="예: 경사10/속도5, 레벨7" value="' + esc(ex.intensity) + '" oninput="updateActiveCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
-              '<div><label class="field-label">목표 시간 (분)</label><input class="input-box" style="height:38px;font-size:13px;text-align:center;font-weight:800;" type="number" min="1" value="' + ex.minutes + '" onchange="updateActiveCardio(' + exIdx + ',\'minutes\',this.value)" /></div>' +
+              '<div><label class="field-label">목표 시간 (분)</label><div style="display:flex;gap:4px;align-items:center;">' +
+                '<button type="button" class="cardio-quick-btn" onclick="adjustActiveCardioMinutes(' + exIdx + ',-5)">-5</button>' +
+                '<input id="cardio-min-input-' + exIdx + '" class="input-box" style="height:38px;font-size:13px;text-align:center;font-weight:800;padding:0 4px;" type="number" min="0" value="' + ex.minutes + '" oninput="updateActiveCardio(' + exIdx + ',\'minutes\',this.value)" />' +
+                '<button type="button" class="cardio-quick-btn" onclick="adjustActiveCardioMinutes(' + exIdx + ',5)">+5</button>' +
+              '</div></div>' +
             '</div>' +
             '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;">' +
@@ -3848,7 +4147,7 @@
 
     function updateActiveSet(exIdx, sIdx, field, val) {
       var s = state.activeWorkout && state.activeWorkout.exercises[exIdx] && state.activeWorkout.exercises[exIdx].sets[sIdx];
-      if (s) s[field] = Math.max(0, Number(val) || 0);
+      if (s) s[field] = Math.max(0, parseNum(val));
     }
 
     function toggleActiveSetDone(exIdx, sIdx) {
@@ -3946,7 +4245,7 @@
       var ex = state.activeWorkout && state.activeWorkout.exercises[exIdx];
       if (!ex) return;
       if (field === 'minutes') {
-        ex.minutes = Math.max(1, Number(val) || 1);
+        ex.minutes = Math.max(0, parseNum(val));
         if (ex.timerMode === 'countdown' && !ex.running) {
           ex.seconds = ex.minutes * 60;
           var d = document.getElementById('cardio-display-' + exIdx);
@@ -3954,6 +4253,19 @@
         }
       } else {
         ex[field] = val;
+      }
+    }
+
+    function adjustActiveCardioMinutes(exIdx, delta) {
+      var ex = state.activeWorkout && state.activeWorkout.exercises[exIdx];
+      if (!ex) return;
+      ex.minutes = Math.max(1, (parseNum(ex.minutes) || 0) + delta);
+      var inp = document.getElementById('cardio-min-input-' + exIdx);
+      if (inp) inp.value = ex.minutes;
+      if (ex.timerMode === 'countdown' && !ex.running) {
+        ex.seconds = ex.minutes * 60;
+        var d = document.getElementById('cardio-display-' + exIdx);
+        if (d) d.textContent = formatMMSS(ex.seconds);
       }
     }
 
@@ -3990,7 +4302,12 @@
           }
         } else {
           cur.seconds++;
-          cur.minutes = Math.max(1, Math.round(cur.seconds / 60));
+          var elapsedMins = Math.max(1, Math.round(cur.seconds / 60));
+          if (elapsedMins > (parseNum(cur.minutes) || 0)) {
+            cur.minutes = elapsedMins;
+            var inp = document.getElementById('cardio-min-input-' + exIdx);
+            if (inp) inp.value = cur.minutes;
+          }
         }
         var d = document.getElementById('cardio-display-' + exIdx);
         if (d) d.textContent = formatMMSS(cur.seconds);
@@ -4157,12 +4474,12 @@
     function setAddExPart(pt) { state.addExPart = pt; renderAddExList(); }
 
     function appendExerciseToTarget(found) {
-      var isCardio = found.part === '유산소';
+      var isCardio = isCardioExercise(found);
       if (state.addExTarget === 'editor') {
         var lastW = findLastWeightForExercise(found.name);
         state.dateEditor.exercises.push(
           isCardio
-            ? { exerciseId: found.id, name: found.name, part: '유산소', isCardio: true, intensity: '', minutes: 20 }
+            ? { exerciseId: found.id, name: found.name, part: '유산소', isCardio: true, intensity: '', minutes: 30 }
             : { exerciseId: found.id, name: found.name, part: found.part || '기타', isCardio: false, sets: [{ weight: lastW, reps: 10 }] }
         );
       } else if (state.activeWorkout) {
@@ -4172,7 +4489,7 @@
           part: found.part || '기타',
           isCardio: isCardio,
           intensity: '',
-          minutes: 20,
+          minutes: 30,
           sets: 3,
           reps: 10
         }));
@@ -4207,11 +4524,11 @@
 
       var doneSets = 0, totalVol = 0, cardioMins = 0;
       aw.exercises.forEach(function(ex) {
-        if (ex.isCardio) cardioMins += Number(ex.minutes) || 0;
+        if (ex.isCardio) cardioMins += parseNum(ex.minutes);
         else {
           var checked = ex.sets.filter(function(s) { return s.done; });
           var list = checked.length ? checked : ex.sets;
-          list.forEach(function(s) { doneSets++; totalVol += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
+          list.forEach(function(s) { doneSets++; totalVol += parseNum(s.weight) * parseNum(s.reps); });
         }
       });
 
@@ -4237,14 +4554,15 @@
       var logId = generateLogId(dateStr);
 
       var exercises = aw.exercises.map(function(ex) {
-        if (ex.isCardio) {
+        if (isCardioExercise(ex)) {
+          var mins = getCardioMinutes(ex);
           return {
             exerciseId: ex.exerciseId || '',
             name: ex.name,
             part: '유산소',
             isCardio: true,
             intensity: String(ex.intensity || '').trim(),
-            minutes: Math.max(1, Number(ex.minutes) || 1)
+            minutes: mins > 0 ? mins : 1
           };
         }
         var checked = ex.sets.filter(function(s) { return s.done; });
@@ -4254,7 +4572,7 @@
           name: ex.name,
           part: ex.part || '기타',
           isCardio: false,
-          sets: list.map(function(s) { return { weight: Number(s.weight) || 0, reps: Math.max(1, Number(s.reps) || 1) }; })
+          sets: list.map(function(s) { return { weight: parseNum(s.weight), reps: Math.max(1, parseNum(s.reps) || 1) }; })
         };
       });
 
@@ -4288,6 +4606,7 @@
       var parts = dateStr.split('-').map(Number);
       if (parts[0] && parts[1]) { state.calYear = parts[0]; state.calMonth = parts[1] - 1; }
       state.selectedDate = dateStr;
+      renderGrowthTab();
       switchTab('home');
       showToast('🎉 오늘 개인 운동이 기록되었습니다!', 'success');
     }
@@ -4509,126 +4828,443 @@
     }
 
     // ---------------------------------------------------------
-    // 12. TAB 4: GROWTH & PROGRESS DASHBOARD
+    // 12. TAB 4: GROWTH & INTERACTIVE PROGRESS DASHBOARD
     // ---------------------------------------------------------
+    function buildGrowthDataset() {
+      var logs = getWorkoutLogsArray();
+      var exMap = {};
+
+      logs.forEach(function(log) {
+        var dateStr = String(log.date || '').trim();
+        if (!dateStr) return;
+        toArray(log.exercises).forEach(function(ex) {
+          if (!ex || typeof ex !== 'object') return;
+          var displayName = String(ex.name || '운동').trim();
+          var key = normalizeExerciseKey(displayName);
+          if (!key) return;
+
+          var rawSets = toArray(ex.sets);
+          var isCardio = isCardioExercise(ex);
+          var minsVal = isCardio ? getCardioMinutes(ex) : 0;
+
+          if (!exMap[key]) {
+            exMap[key] = {
+              key: key,
+              name: displayName,
+              isCardio: isCardio,
+              byDate: {}
+            };
+          } else if (isCardio) {
+            exMap[key].isCardio = true;
+          }
+
+          var group = exMap[key];
+          if (!group.byDate[dateStr]) {
+            group.byDate[dateStr] = {
+              date: dateStr,
+              minutes: 0,
+              intensities: [],
+              maxWeight: 0,
+              volume: 0,
+              totalReps: 0,
+              sets: [],
+              rating: Number(log.rating) || 0,
+              ratingIcon: log.ratingIcon || 'star',
+              review: String(log.review || '').trim()
+            };
+          }
+
+          var rec = group.byDate[dateStr];
+          if (group.isCardio) {
+            rec.minutes = Math.round((rec.minutes + minsVal) * 10) / 10;
+            var cleanInt = String(ex.intensity || '').trim();
+            if (cleanInt && rec.intensities.indexOf(cleanInt) === -1) rec.intensities.push(cleanInt);
+          } else {
+            rawSets.forEach(function(s) {
+              var w = parseNum(s.weight);
+              var r = parseNum(s.reps);
+              if (w > rec.maxWeight) rec.maxWeight = w;
+              rec.volume += w * r;
+              rec.totalReps += r;
+              rec.sets.push({ weight: w, reps: r });
+            });
+          }
+        });
+      });
+
+      var result = {};
+      Object.keys(exMap).forEach(function(k) {
+        var g = exMap[k];
+        var records = Object.keys(g.byDate).sort().map(function(d) {
+          var r = g.byDate[d];
+          r.intensity = r.intensities.join(', ');
+          return r;
+        });
+        if (records.length > 0) {
+          result[k] = {
+            key: g.key,
+            name: g.name,
+            isCardio: g.isCardio,
+            records: records
+          };
+        }
+      });
+      return result;
+    }
+
+    function getMetricValue(rec, isCardio, metric) {
+      if (!rec) return 0;
+      if (isCardio) return parseNum(rec.minutes);
+      if (metric === 'volume') return Math.round(parseNum(rec.volume));
+      if (metric === 'totalReps') return Math.round(parseNum(rec.totalReps));
+      return parseNum(rec.maxWeight);
+    }
+
+    function getMetricUnit(isCardio, metric) {
+      if (isCardio) return '분';
+      if (metric === 'totalReps') return '회';
+      return 'kg';
+    }
+
+    function getMetricLabel(isCardio, metric) {
+      if (isCardio) return '운동 시간';
+      if (metric === 'volume') return '총 볼륨';
+      if (metric === 'totalReps') return '총 반복수';
+      return '최고 중량';
+    }
+
+    function setGrowthTypeFilter(type) {
+      state.growthTypeFilter = type;
+      state.growthMetricManual = false;
+      state.growthSelectedPointIdx = -1;
+      renderGrowthTab();
+    }
+
+    function selectGrowthExercise(key) {
+      if (!key) return;
+      state.growthSelectedKey = key;
+      state.growthMetricManual = false;
+      state.growthSelectedPointIdx = -1;
+      renderGrowthTab();
+    }
+
+    function setGrowthMetric(m) {
+      state.growthMetric = m;
+      state.growthMetricManual = true;
+      renderGrowthTab();
+    }
+
+    function selectGrowthPoint(idx) {
+      state.growthSelectedPointIdx = idx;
+      renderGrowthChartAndInspector();
+    }
+
     function renderGrowthTab() {
       if (!state.profile) return;
       var now = new Date();
       var monthAch = calcMonthAchievement(now.getFullYear(), now.getMonth());
       var logs = getWorkoutLogsArray();
       var uniqueDates = new Set(logs.map(function(l) { return l.date; }).filter(Boolean));
+      var ptDoneCount = toArray(state.profile.ptHistory).filter(function(p) {
+        return p && p.status === 'completed' && !p.absent;
+      }).length;
 
-      var exMap = {};
-      logs.forEach(function(log) {
-        toArray(log.exercises).forEach(function(ex) {
-          var key = ex.name || '운동';
-          var isCardio = Boolean(ex.isCardio || ex.part === '유산소');
-          if (!exMap[key]) exMap[key] = { name: key, isCardio: isCardio, records: [] };
-          if (isCardio) {
-            exMap[key].records.push({ date: log.date, minutes: Number(ex.minutes) || 0, intensity: String(ex.intensity || '') });
-          } else {
-            var maxW = 0, vol = 0;
-            var sets = toArray(ex.sets);
-            sets.forEach(function(s) {
-              var w = Number(s.weight) || 0, r = Number(s.reps) || 0;
-              if (w > maxW) maxW = w;
-              vol += w * r;
-            });
-            exMap[key].records.push({ date: log.date, maxWeight: maxW, volume: vol, sets: sets });
-          }
-        });
+      var exMap = buildGrowthDataset();
+      var allKeys = Object.keys(exMap).sort(function(a, b) {
+        return exMap[b].records.length - exMap[a].records.length;
       });
+      var strengthCount = allKeys.filter(function(k) { return !exMap[k].isCardio; }).length;
+      var cardioCount = allKeys.filter(function(k) { return exMap[k].isCardio; }).length;
 
-      var exNames = Object.keys(exMap);
       document.getElementById('kpi-total-days').textContent = uniqueDates.size + '일';
       document.getElementById('kpi-month-rate').textContent = monthAch.rate + '%';
-      document.getElementById('kpi-ex-count').textContent = exNames.length + '종';
+      document.getElementById('kpi-pt-done').textContent = ptDoneCount + '회';
+      document.getElementById('kpi-ex-count').textContent = allKeys.length + '종';
+      document.getElementById('growth-total-badge').textContent = allKeys.length + '종목';
 
+      document.querySelectorAll('.gt-btn').forEach(function(btn) {
+        var gt = btn.dataset.gtype;
+        btn.classList.toggle('active', gt === state.growthTypeFilter);
+        if (gt === 'all') btn.textContent = '전체 (' + allKeys.length + ')';
+        if (gt === 'strength') btn.textContent = '근력 (' + strengthCount + ')';
+        if (gt === 'cardio') btn.textContent = '유산소 (' + cardioCount + ')';
+      });
+
+      var filteredKeys = allKeys.filter(function(k) {
+        if (state.growthTypeFilter === 'strength') return !exMap[k].isCardio;
+        if (state.growthTypeFilter === 'cardio') return exMap[k].isCardio;
+        return true;
+      });
+
+      var selectEl = document.getElementById('growth-exercise-select');
       var chipsEl = document.getElementById('growth-exercise-chips');
-      var chartBox = document.getElementById('growth-chart-box');
-      var histEl = document.getElementById('growth-history-list');
+      var summaryEl = document.getElementById('growth-mini-summary');
+      var cardioBadgeEl = document.getElementById('growth-cardio-badge');
       var toggleEl = document.getElementById('growth-metric-toggle');
+      var chartBox = document.getElementById('growth-chart-box');
+      var inspectorEl = document.getElementById('growth-inspector');
+      var histSection = document.getElementById('growth-history-section');
+      var histEl = document.getElementById('growth-history-list');
 
-      if (!exNames.length) {
+      if (!filteredKeys.length) {
+        selectEl.classList.add('hidden');
         chipsEl.innerHTML = '';
+        summaryEl.classList.add('hidden');
+        cardioBadgeEl.classList.add('hidden');
         toggleEl.classList.add('hidden');
-        chartBox.innerHTML = '<span style="font-size:12.5px;color:var(--muted);">개인 운동을 완료하면 종목별 성장 그래프가 그려집니다.</span>';
-        histEl.innerHTML = '';
+        inspectorEl.classList.add('hidden');
+        histSection.classList.add('hidden');
+        chartBox.innerHTML = '<div style="padding:28px 16px;text-align:center;color:var(--muted);"><div style="font-size:28px;margin-bottom:6px;">📈</div><div style="font-weight:700;color:var(--text);">표시할 운동 기록이 없습니다</div><div style="font-size:12px;margin-top:4px;">개인 운동을 완료하면 종목별 성장 그래프가 자동으로 그려집니다.</div></div>';
         return;
       }
 
-      if (!state.growthSelectedEx || !exMap[state.growthSelectedEx]) {
-        state.growthSelectedEx = exNames[0];
+      if (!state.growthSelectedKey || filteredKeys.indexOf(state.growthSelectedKey) === -1) {
+        state.growthSelectedKey = filteredKeys[0];
+        state.growthMetricManual = false;
+        state.growthSelectedPointIdx = -1;
       }
 
-      chipsEl.innerHTML = exNames.map(function(name) {
-        return '<button type="button" class="chip ' + (state.growthSelectedEx === name ? 'active' : '') + '" data-exname="' + esc(name) + '" onclick="selectGrowthExercise(this.dataset.exname)">' + esc(name) + '</button>';
+      var selected = exMap[state.growthSelectedKey];
+      var records = selected.records;
+      var isCardio = selected.isCardio;
+
+      if (!isCardio && !state.growthMetricManual) {
+        var hasWeight = records.some(function(r) { return r.maxWeight > 0; });
+        state.growthMetric = hasWeight ? 'maxWeight' : 'totalReps';
+      }
+
+      selectEl.classList.remove('hidden');
+      selectEl.innerHTML = filteredKeys.map(function(k) {
+        var item = exMap[k];
+        return '<option value="' + esc(k) + '"' + (k === state.growthSelectedKey ? ' selected' : '') + '>' +
+          (item.isCardio ? '🏃 ' : '🏋️ ') + esc(item.name) + ' (' + item.records.length + '일)</option>';
       }).join('');
 
-      var selected = exMap[state.growthSelectedEx];
-      var sorted = selected.records.slice().sort(function(a, b) {
-        return String(a.date || '').localeCompare(String(b.date || ''));
-      });
+      chipsEl.innerHTML = filteredKeys.map(function(k) {
+        var item = exMap[k];
+        var tintCls = item.isCardio ? 'cardio-tint' : 'strength-tint';
+        return '<button type="button" class="chip ' + tintCls + ' ' + (k === state.growthSelectedKey ? 'active' : '') + '" data-exkey="' + esc(k) + '" onclick="selectGrowthExercise(this.dataset.exkey)">' +
+          (item.isCardio ? '🏃 ' : '🏋️ ') + esc(item.name) + ' · ' + item.records.length + '일</button>';
+      }).join('');
 
-      toggleEl.classList.toggle('hidden', selected.isCardio);
-      document.querySelectorAll('.gm-btn').forEach(function(btn) {
+      cardioBadgeEl.classList.toggle('hidden', !isCardio);
+      toggleEl.classList.toggle('hidden', isCardio);
+      document.querySelectorAll('.gm-tab-btn').forEach(function(btn) {
         btn.classList.toggle('active', btn.dataset.gm === state.growthMetric);
       });
 
-      renderGrowthChart(sorted, selected.isCardio);
+      var metric = state.growthMetric;
+      var unit = getMetricUnit(isCardio, metric);
+      var vals = records.map(function(r) { return getMetricValue(r, isCardio, metric); });
+      var prVal = Math.max.apply(null, vals);
+      var latestVal = vals[vals.length - 1];
+      var totalSum = Math.round(vals.reduce(function(acc, v) { return acc + v; }, 0) * 10) / 10;
 
-      histEl.innerHTML = sorted.slice().reverse().map(function(r) {
-        if (selected.isCardio) {
-          return '<div style="background:var(--card-sub);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">' +
+      var deltaHtml = '<span class="delta-same">첫 기록</span>';
+      if (vals.length >= 2) {
+        var diff = Math.round((latestVal - vals[vals.length - 2]) * 10) / 10;
+        if (diff > 0) deltaHtml = '<span class="delta-up">▲ +' + diff.toLocaleString() + unit + '</span>';
+        else if (diff < 0) deltaHtml = '<span class="delta-down">▼ ' + diff.toLocaleString() + unit + '</span>';
+        else deltaHtml = '<span class="delta-same">변화 없음</span>';
+      }
+
+      summaryEl.classList.remove('hidden');
+      if (isCardio) {
+        summaryEl.innerHTML =
+          '<div class="growth-mini-card"><span class="growth-mini-label">최고 시간 (PR)</span><span class="growth-mini-val" style="color:var(--green);">' + prVal.toLocaleString() + '분</span></div>' +
+          '<div class="growth-mini-card"><span class="growth-mini-label">최근 기록</span><span class="growth-mini-val">' + latestVal.toLocaleString() + '분</span></div>' +
+          '<div class="growth-mini-card"><span class="growth-mini-label">직전 대비</span><span class="growth-mini-val">' + deltaHtml + '</span></div>' +
+          '<div class="growth-mini-card"><span class="growth-mini-label">누적 시간</span><span class="growth-mini-val">총 ' + totalSum.toLocaleString() + '분 · ' + records.length + '일</span></div>';
+      } else {
+        summaryEl.innerHTML =
+          '<div class="growth-mini-card"><span class="growth-mini-label">최고 기록 (PR)</span><span class="growth-mini-val" style="color:var(--primary);">' + prVal.toLocaleString() + unit + '</span></div>' +
+          '<div class="growth-mini-card"><span class="growth-mini-label">최근 기록</span><span class="growth-mini-val">' + latestVal.toLocaleString() + unit + '</span></div>' +
+          '<div class="growth-mini-card"><span class="growth-mini-label">직전 대비</span><span class="growth-mini-val">' + deltaHtml + '</span></div>' +
+          '<div class="growth-mini-card"><span class="growth-mini-label">누적 수행일</span><span class="growth-mini-val">' + records.length + '일</span></div>';
+      }
+
+      state.growthCurrentRecords = records;
+      state.growthCurrentIsCardio = isCardio;
+      if (state.growthSelectedPointIdx < 0 || state.growthSelectedPointIdx >= records.length) {
+        state.growthSelectedPointIdx = records.length - 1;
+      }
+
+      renderGrowthChartAndInspector();
+
+      histSection.classList.remove('hidden');
+      histEl.innerHTML = records.slice().reverse().map(function(r) {
+        if (isCardio) {
+          return '<div style="background:var(--card-sub);border-radius:14px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">' +
             '<span style="color:var(--muted);font-weight:700;">' + esc(r.date) + '</span>' +
-            '<span class="log-pill-cardio">' + esc(formatCardioSummary(r.intensity, r.minutes)) + '</span></div>';
+            '<span class="log-pill-cardio">🏃 ' + esc(formatCardioSummary(r.intensity, r.minutes)) + '</span></div>';
         }
-        var setsTxt = r.sets.map(function(s, idx) { return (idx + 1) + '세트 ' + s.weight + 'kg×' + s.reps; }).join(' · ');
-        return '<div style="background:var(--card-sub);border-radius:12px;padding:10px 12px;font-size:12.5px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        var chips = r.sets.map(function(s, idx) {
+          return '<span class="log-set-chip">' + (idx + 1) + '세트 ' + s.weight + 'kg×' + s.reps + '</span>';
+        }).join('');
+        return '<div style="background:var(--card-sub);border-radius:14px;padding:11px 13px;font-size:12.5px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
             '<span style="color:var(--muted);font-weight:700;">' + esc(r.date) + '</span>' +
             '<div style="display:flex;align-items:center;gap:6px;">' +
-              '<strong style="color:var(--text-strong);font-size:12px;">최고 ' + r.maxWeight + 'kg · 볼륨 ' + r.volume.toLocaleString() + 'kg</strong>' +
+              '<strong style="color:var(--text-strong);font-size:12px;">최고 ' + r.maxWeight + 'kg · 볼륨 ' + Math.round(r.volume).toLocaleString() + 'kg</strong>' +
               '<span class="log-pill-weight">🏋️ ' + r.sets.length + '세트</span>' +
             '</div>' +
           '</div>' +
-          '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">' + esc(setsTxt) + '</div></div>';
+          '<div class="log-set-chips">' + chips + '</div></div>';
       }).join('');
     }
 
-    function selectGrowthExercise(name) { state.growthSelectedEx = name; renderGrowthTab(); }
-    function setGrowthMetric(m) { state.growthMetric = m; renderGrowthTab(); }
+    function renderGrowthChartAndInspector() {
+      var records = state.growthCurrentRecords || [];
+      var isCardio = state.growthCurrentIsCardio;
+      var metric = state.growthMetric;
+      var chartBox = document.getElementById('growth-chart-box');
+      var inspectorEl = document.getElementById('growth-inspector');
 
-    function renderGrowthChart(records, isCardio) {
-      var box = document.getElementById('growth-chart-box');
-      var values = records.map(function(r) {
-        return isCardio ? r.minutes : (state.growthMetric === 'volume' ? r.volume : r.maxWeight);
-      });
-      var unit = isCardio ? '분' : 'kg';
-      var w = 360, h = 170, padL = 32, padR = 24, padT = 26, padB = 28;
-      var plotW = w - padL - padR, plotH = h - padT - padB;
-      var minV = Math.min.apply(null, values);
-      var maxV = Math.max.apply(null, values);
-      var range = (maxV - minV) || 1;
+      if (!records.length) return;
+
+      var unit = getMetricUnit(isCardio, metric);
+      var values = records.map(function(r) { return getMetricValue(r, isCardio, metric); });
+      var stroke = isCardio ? '#10b981' : '#2563eb';
+      var gradId = isCardio ? 'gradCardio' : 'gradStrength';
+
+      // SVG coordinate system
+      var w = 360, h = 210;
+      var padL = 42, padR = 22, padT = 26, padB = 34;
+      var plotW = w - padL - padR;
+      var plotH = h - padT - padB;
+
+      var rawMin = Math.min.apply(null, values);
+      var rawMax = Math.max.apply(null, values);
+      var yMin, yMax;
+
+      if (rawMax === rawMin) {
+        if (rawMax === 0) {
+          yMin = 0;
+          yMax = 10;
+        } else {
+          yMin = 0;
+          yMax = Math.ceil(rawMax * 1.25);
+        }
+      } else {
+        var pad = (rawMax - rawMin) * 0.15;
+        yMin = Math.max(0, Math.floor(rawMin - pad));
+        yMax = Math.ceil(rawMax + pad);
+        if (yMax <= yMin) yMax = yMin + 1;
+      }
+      var yRange = yMax - yMin;
 
       var pts = records.map(function(r, i) {
-        var x = records.length === 1 ? (padL + plotW / 2) : (padL + (i / (records.length - 1)) * plotW);
-        var y = records.length === 1 ? (padT + plotH / 2) : (padT + plotH - ((values[i] - minV) / range) * plotH);
-        return { x: x, y: y, val: values[i], label: String(r.date || '').slice(5) };
+        var x = records.length === 1
+          ? (padL + plotW / 2)
+          : (padL + (i / (records.length - 1)) * plotW);
+        var y = padT + plotH - ((values[i] - yMin) / yRange) * plotH;
+        return {
+          idx: i,
+          x: x,
+          y: y,
+          val: values[i],
+          label: String(r.date || '').slice(5).replace('-', '/')
+        };
       });
 
-      var stroke = isCardio ? '#10b981' : '#2563eb';
-      var poly = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
-      var dots = pts.map(function(p) {
-        return '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="' + stroke + '" stroke="#ffffff" stroke-width="2" />' +
-          '<text x="' + p.x + '" y="' + (p.y - 10) + '" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">' + p.val.toLocaleString() + unit + '</text>' +
-          '<text x="' + p.x + '" y="' + (h - 8) + '" text-anchor="middle" font-size="9.5" fill="#94a3b8">' + p.label + '</text>';
+      // Y-axis gridlines (3 levels: top, mid, bottom)
+      var yTicks = [yMax, Math.round((yMax + yMin) / 2), yMin];
+      var gridSvg = yTicks.map(function(tv) {
+        var ty = padT + plotH - ((tv - yMin) / yRange) * plotH;
+        return '<line x1="' + padL + '" y1="' + ty.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + ty.toFixed(1) + '" stroke="#94a3b8" stroke-opacity="0.28" stroke-dasharray="3 3" />' +
+          '<text x="' + (padL - 6) + '" y="' + (ty + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#94a3b8">' + tv.toLocaleString() + '</text>';
       }).join('');
 
-      box.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;overflow:visible;">' +
-        '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (w - padR) + '" y2="' + (padT + plotH) + '" stroke="#cbd5e1" stroke-opacity="0.45" stroke-dasharray="3 3" />' +
-        (pts.length > 1 ? '<polyline points="' + poly + '" fill="none" stroke="' + stroke + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />' : '') +
-        dots + '</svg>';
+      // Line & Gradient Area
+      var areaSvg = '';
+      var lineSvg = '';
+      if (pts.length > 1) {
+        var polyPts = pts.map(function(p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+        var baseY = (padT + plotH).toFixed(1);
+        var areaPath = 'M ' + pts[0].x.toFixed(1) + ',' + baseY + ' ' +
+          pts.map(function(p) { return 'L ' + p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') +
+          ' L ' + pts[pts.length - 1].x.toFixed(1) + ',' + baseY + ' Z';
+        areaSvg = '<path d="' + areaPath + '" fill="url(#' + gradId + ')" />';
+        lineSvg = '<polyline points="' + polyPts + '" fill="none" stroke="' + stroke + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />';
+      }
+
+      // Auto-step X-axis labels to prevent overlap when >= 8 points
+      var step = pts.length >= 8 ? Math.ceil(pts.length / 5) : 1;
+      var selIdx = state.growthSelectedPointIdx;
+
+      var pointsSvg = pts.map(function(p, i) {
+        var isSel = i === selIdx;
+        var showX = (i === 0 || i === pts.length - 1 || i % step === 0 || isSel);
+        var showVal = (pts.length <= 7 || isSel || i === pts.length - 1);
+
+        return '<g style="cursor:pointer;" onclick="selectGrowthPoint(' + i + ')">' +
+          (isSel ? '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="9.5" fill="' + stroke + '" fill-opacity="0.22" />' : '') +
+          '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (isSel ? '5.5' : '4.2') + '" fill="' + stroke + '" stroke="#ffffff" stroke-width="2" />' +
+          (showVal ? '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 11).toFixed(1) + '" text-anchor="middle" font-size="' + (isSel ? '10.5' : '9.5') + '" font-weight="800" fill="' + (isSel ? stroke : 'currentColor') + '">' + p.val.toLocaleString() + unit + '</text>' : '') +
+          (showX ? '<text x="' + p.x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" font-size="9.5" font-weight="' + (isSel ? '800' : '600') + '" fill="' + (isSel ? stroke : '#94a3b8') + '">' + p.label + '</text>' : '') +
+          '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="20" fill="transparent" />' +
+        '</g>';
+      }).join('');
+
+      chartBox.innerHTML =
+        '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;overflow:visible;">' +
+          '<defs>' +
+            '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.28" />' +
+              '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.02" />' +
+            '</linearGradient>' +
+          '</defs>' +
+          gridSvg + areaSvg + lineSvg + pointsSvg +
+        '</svg>' +
+        (pts.length === 1 ? '<div class="chart-single-note">💡 2일 이상 기록이 쌓이면 성장 추세선이 연결됩니다.</div>' : '<div class="chart-single-note">👆 그래프의 점을 누르면 해당 날짜의 상세 기록을 볼 수 있어요.</div>');
+
+      // Render Selected Point Inspector
+      var curRec = records[selIdx];
+      if (!curRec) {
+        inspectorEl.classList.add('hidden');
+        return;
+      }
+
+      var curVal = values[selIdx];
+      var deltaStr = '<span class="delta-same">첫 기록</span>';
+      if (selIdx > 0) {
+        var diff = Math.round((curVal - values[selIdx - 1]) * 10) / 10;
+        if (diff > 0) deltaStr = '<span class="delta-up">▲ 직전 대비 +' + diff.toLocaleString() + unit + '</span>';
+        else if (diff < 0) deltaStr = '<span class="delta-down">▼ 직전 대비 ' + diff.toLocaleString() + unit + '</span>';
+        else deltaStr = '<span class="delta-same">직전과 동일</span>';
+      }
+
+      var detailBody = '';
+      if (isCardio) {
+        detailBody = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<span style="font-size:12.5px;color:var(--muted);font-weight:700;">세부 내용</span>' +
+          '<span class="log-pill-cardio">🏃 ' + esc(formatCardioSummary(curRec.intensity, curRec.minutes)) + '</span></div>';
+      } else {
+        var setChips = curRec.sets.map(function(s, idx) {
+          return '<span class="log-set-chip">' + (idx + 1) + '세트 ' + s.weight + 'kg×' + s.reps + '</span>';
+        }).join('');
+        detailBody = '<div class="log-set-chips" style="margin-top:0;">' + setChips + '</div>';
+      }
+
+      var reviewFooter = (curRec.rating > 0 || curRec.review)
+        ? '<div style="border-top:1px solid var(--border);padding-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">' +
+            (curRec.rating > 0 ? '<span>' + getRatingEmoji(curRec.ratingIcon).repeat(Math.min(5, curRec.rating)) + '</span>' : '') +
+            (curRec.review ? '<span style="color:var(--muted);word-break:keep-all;">"' + esc(curRec.review) + '"</span>' : '') +
+          '</div>'
+        : '';
+
+      inspectorEl.className = 'inspector-box' + (isCardio ? ' cardio' : '');
+      inspectorEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<strong style="font-size:13px;color:var(--text-strong);">📅 ' + esc(formatDateKorean(curRec.date)) + '</strong>' +
+          '<span style="font-size:12px;">' + deltaStr + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:baseline;gap:8px;">' +
+          '<span style="font-size:12px;font-weight:700;color:var(--muted);">' + getMetricLabel(isCardio, metric) + '</span>' +
+          '<strong style="font-size:20px;font-weight:900;color:' + stroke + ';">' + curVal.toLocaleString() + unit + '</strong>' +
+        '</div>' +
+        detailBody +
+        reviewFooter;
     }
 
     // ---------------------------------------------------------
@@ -4682,7 +5318,11 @@
           location.protocol.indexOf('http') === 0 &&
           location.hostname.indexOf('googleusercontent') === -1
         ) {
-          navigator.serviceWorker.register('./sw.js').catch(function() {});
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+            .then(function(reg) {
+              if (reg && reg.update) reg.update().catch(function() {});
+            })
+            .catch(function() {});
         }
       } catch (e) {}
     });
