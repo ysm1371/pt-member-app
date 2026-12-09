@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="운동 파트너" />
-  <meta id="theme-color-meta" name="theme-color" content="#2563eb" />
+  <meta id="meta-theme-color" name="theme-color" content="#2563eb" />
   <title>나의 운동 파트너</title>
   <style>
     :root {
@@ -18,7 +18,9 @@
       --bg-outer: #f1f5f9;
       --card: #ffffff;
       --card-sub: #f1f5f9;
+      --media-bg: #eef2f6;
       --text: #0f172a;
+      --text-strong: #020617;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
@@ -30,6 +32,8 @@
       --amber-soft: #fffbeb;
       --red: #ef4444;
       --red-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
       --shadow-blue: 0 10px 24px rgba(37, 99, 235, 0.24);
@@ -42,7 +46,9 @@
       --bg-outer: #020617;
       --card: #1e293b;
       --card-sub: #0f172a;
-      --text: #f8fafc;
+      --media-bg: #0b1220;
+      --text: #f1f5f9;
+      --text-strong: #ffffff;
       --muted: #94a3b8;
       --border: #334155;
       --primary: #3b82f6;
@@ -54,7 +60,9 @@
       --amber-soft: rgba(245, 158, 11, 0.16);
       --red: #f87171;
       --red-soft: rgba(239, 68, 68, 0.16);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
       --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
       --shadow-blue: 0 10px 24px rgba(37, 99, 235, 0.32);
       --nav-bg: rgba(15, 23, 42, 0.94);
@@ -84,7 +92,7 @@
       touch-action: pan-y;
       background: var(--bg-outer);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
       line-height: 1.45;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -105,7 +113,7 @@
       padding: 0;
     }
 
-    button:active {
+    button:not(:disabled):active {
       transform: scale(0.98);
     }
 
@@ -116,7 +124,7 @@
     /* App Shell: Natural document flow (NO scroll trapping) */
     #app-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
@@ -127,9 +135,7 @@
     }
 
     @media (max-width: 520px) {
-      body {
-        background: var(--bg);
-      }
+      body { background: var(--bg); }
       #app-shell {
         max-width: 100%;
         border-radius: 0;
@@ -145,7 +151,7 @@
       transform: translateX(-50%);
       z-index: 120;
       width: calc(100% - 32px);
-      max-width: 440px;
+      max-width: 460px;
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -168,7 +174,7 @@
     .toast.error { background: #dc2626; }
     .toast.warn { background: #d97706; }
 
-    /* ================= LOGIN SCREEN (VISIBLE BY DEFAULT) ================= */
+    /* ================= LOGIN SCREEN ================= */
     #login-screen {
       min-height: 100dvh;
       padding: 20px 22px calc(24px + env(safe-area-inset-bottom));
@@ -223,6 +229,7 @@
       margin: 0;
       font-size: 24px;
       font-weight: 800;
+      color: var(--text-strong);
       letter-spacing: -0.03em;
     }
 
@@ -249,9 +256,7 @@
       align-items: flex-start;
       word-break: keep-all;
     }
-    [data-theme="dark"] .notice-banner {
-      color: #fcd34d;
-    }
+    [data-theme="dark"] .notice-banner { color: #fcd34d; }
 
     .login-card {
       background: var(--card);
@@ -277,7 +282,7 @@
       height: 46px;
       padding: 0 14px;
       border-radius: 14px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: var(--bg);
       font-size: 14px;
       outline: none;
@@ -334,9 +339,7 @@
       gap: 6px;
     }
 
-    .btn-primary:disabled {
-      opacity: 0.65;
-    }
+    .btn-primary:disabled { opacity: 0.65; }
 
     .btn-green {
       width: 100%;
@@ -443,8 +446,9 @@
     }
 
     .header-name {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 800;
+      color: var(--text-strong);
       line-height: 1.25;
     }
 
@@ -464,7 +468,7 @@
       color: var(--muted);
       white-space: normal;
       word-break: keep-all;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .header-actions {
@@ -483,6 +487,21 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
     }
 
     /* Card */
@@ -559,7 +578,7 @@
       display: block;
       white-space: pre-line;
       word-break: keep-all;
-      line-height: 1.45;
+      line-height: 1.48;
       font-size: 13.5px;
       font-weight: 600;
       color: #ffffff;
@@ -639,9 +658,7 @@
     .cal-weekdays .sun { color: #f87171; }
     .cal-weekdays .sat { color: #60a5fa; }
 
-    .cal-grid {
-      gap: 4px 2px;
-    }
+    .cal-grid { gap: 4px 2px; }
 
     .cal-day {
       height: 44px;
@@ -706,10 +723,7 @@
       gap: 5px;
     }
 
-    .legend-item .dot {
-      width: 8px;
-      height: 8px;
-    }
+    .legend-item .dot { width: 8px; height: 8px; }
 
     .start-cta {
       width: 100%;
@@ -774,11 +788,13 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
     }
     .badge.blue { background: var(--primary-soft); color: var(--primary); }
     .badge.amber { background: var(--amber-soft); color: #d97706; }
     .badge.red { background: var(--red-soft); color: var(--red); }
     .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); }
     .badge.gray { background: var(--card-sub); color: var(--muted); }
 
     .log-card {
@@ -843,7 +859,7 @@
       border-color: rgba(99, 102, 241, 0.35);
     }
 
-    /* ================= TAB 2: WORKOUT RUNNER ================= */
+    /* ================= TAB 2: WORKOUT RUNNER & HIGH READABILITY PICK LIST ================= */
     .seg-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -878,7 +894,7 @@
     .chip-row::-webkit-scrollbar { display: none; }
 
     .chip {
-      padding: 6px 13px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -894,39 +910,101 @@
       color: #ffffff;
     }
 
-    .pick-item {
+    /* UPGRADE #2: High-Readability Exercise Picker Cards */
+    .pick-card {
       width: 100%;
-      padding: 13px 14px;
-      border-radius: 16px;
+      position: relative;
+      padding: 14px 16px 14px 18px;
+      border-radius: 14px;
       background: var(--card);
       border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
       text-align: left;
-      gap: 10px;
-    }
-    .pick-item.checked {
-      background: var(--primary-soft);
-      border-color: var(--primary);
+      overflow: hidden;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .pick-check {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
+    .pick-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4.5px;
+      background: var(--accent-color, var(--primary));
+    }
+
+    .pick-card.checked {
+      background: var(--primary-soft);
+      border-color: #2563eb;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+    }
+
+    .pick-check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
       border: 2px solid var(--border);
-      display: flex;
+      background: var(--bg);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.15s ease;
+    }
+
+    .pick-card.checked .pick-check-box {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.32);
+    }
+
+    .pick-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pick-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pick-ex-name {
+      font-size: 16.5px;
       font-weight: 800;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .pick-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
-    .pick-item.checked .pick-check {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
+
+    .pick-memo {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      word-break: keep-all;
     }
 
     .floating-cta {
@@ -935,7 +1013,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
-      max-width: 448px;
+      max-width: 488px;
       z-index: 35;
     }
 
@@ -946,9 +1024,7 @@
       align-items: center;
     }
 
-    .num-wrap {
-      position: relative;
-    }
+    .num-wrap { position: relative; }
     .num-wrap input {
       width: 100%;
       height: 36px;
@@ -999,7 +1075,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
-      max-width: 456px;
+      max-width: 496px;
       z-index: 38;
       background: #0f172a;
       color: #ffffff;
@@ -1023,17 +1099,18 @@
     .rest-btn.blue { background: #2563eb; }
     .rest-btn.red { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
 
-    /* ================= TAB 3: MACHINES ================= */
-    .machine-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    /* ================= TAB 3: 운동 찾기 (UPGRADES #1, #3, #4) ================= */
+    .exercise-guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .machine-card {
+    .guide-card {
+      width: 100%;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
       overflow: hidden;
       text-align: left;
       box-shadow: var(--shadow-sm);
@@ -1041,31 +1118,214 @@
       flex-direction: column;
     }
 
-    .machine-thumb {
+    .guide-thumb-frame {
       width: 100%;
-      aspect-ratio: 4 / 3;
-      background: var(--card-sub);
-      position: relative;
+      height: 210px;
+      background: var(--media-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
+      position: relative;
+      border-bottom: 1px solid var(--border);
     }
 
-    .machine-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .guide-thumb-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
       display: block;
     }
 
-    .media-tag {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      padding: 2px 7px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.68);
-      color: #ffffff;
-      font-size: 10px;
+    .guide-card-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .guide-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guide-media-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .guide-card-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+
+    .guide-card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
+    }
+
+    /* Detail Modal Media Viewer (Data Saver) */
+    .viewer-stage {
+      width: 100%;
+      min-height: 220px;
+      max-height: 310px;
+      border-radius: 16px;
+      background: var(--media-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .viewer-stage img {
+      max-width: 100%;
+      max-height: 300px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .viewer-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .viewer-dot-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .viewer-dot-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .media-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .media-ctrl-btn {
+      height: 44px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--card-sub);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .media-ctrl-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .media-ctrl-btn.video-ready:not(.active) {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #dc2626;
+    }
+    [data-theme="dark"] .media-ctrl-btn.video-ready:not(.active) { color: #fca5a5; }
+
+    .media-ctrl-btn.gif-ready:not(.active) {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #059669;
+    }
+    [data-theme="dark"] .media-ctrl-btn.gif-ready:not(.active) { color: #6ee7b7; }
+
+    .media-ctrl-btn:disabled {
+      background: var(--card-sub);
+      border-color: var(--border);
+      color: var(--muted);
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .data-saver-caption {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: -4px;
+      word-break: keep-all;
+    }
+
+    .guide-desc-card {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .guide-desc-head {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .guide-desc-body {
+      padding: 16px 18px;
+      font-size: 15.5px;
+      line-height: 1.8;
+      font-weight: 500;
+      color: var(--text-strong);
+      letter-spacing: -0.015em;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+
+    .video-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+    }
+    .video-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     /* ================= TAB 4: GROWTH ================= */
@@ -1114,7 +1374,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       z-index: 40;
       background: var(--nav-bg);
       backdrop-filter: blur(12px);
@@ -1172,13 +1432,13 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 480px;
-      max-height: 88dvh;
+      max-width: 520px;
+      max-height: 90dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: var(--card);
       border-radius: 26px 26px 0 0;
-      padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -1214,6 +1474,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     /* 2-Section Satisfaction Rating UI */
@@ -1271,13 +1532,13 @@
     }
 
     .rating-star-btn {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 30px;
       opacity: 0.22;
       filter: grayscale(1);
       transition: transform 0.12s ease, opacity 0.12s ease;
@@ -1308,19 +1569,6 @@
       color: #ffffff;
     }
 
-    .video-wrap {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000000;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-    .video-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -1335,7 +1583,7 @@
   <div id="app-shell">
     <div id="toast-container"></div>
 
-    <!-- ================= 1. LOGIN SCREEN (VISIBLE BY DEFAULT) ================= -->
+    <!-- ================= 1. LOGIN SCREEN ================= -->
     <section id="login-screen">
       <div class="login-top">
         <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="테마 전환">
@@ -1462,10 +1710,10 @@
             </div>
             <div id="wsub-custom" style="display:flex;flex-direction:column;gap:12px;"></div>
             <div id="wsub-routines" class="hidden" style="display:flex;flex-direction:column;gap:12px;"></div>
-            <div id="wsub-pick" class="hidden" style="display:flex;flex-direction:column;gap:10px;padding-bottom:64px;">
+            <div id="wsub-pick" class="hidden" style="display:flex;flex-direction:column;gap:10px;padding-bottom:68px;">
               <input id="pick-search" class="input-box" type="search" oninput="renderPickExercises()" placeholder="운동 이름 검색 (예: 스쿼트, 트레드밀)" />
               <div id="pick-parts" class="chip-row"></div>
-              <div id="pick-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+              <div id="pick-list" style="display:flex;flex-direction:column;gap:10px;"></div>
               <div id="pick-sticky-bar" class="floating-cta hidden">
                 <button type="button" class="btn-primary" onclick="startPickedWorkout()">
                   선택한 <span id="pick-count">0</span>개 운동 시작하기
@@ -1474,11 +1722,11 @@
             </div>
           </div>
 
-          <div id="workout-step-active" class="hidden" style="display:flex;flex-direction:column;gap:14px;padding-bottom:72px;">
+          <div id="workout-step-active" class="hidden" style="display:flex;flex-direction:column;gap:14px;padding-bottom:76px;">
             <div class="card" style="display:flex;flex-direction:column;gap:10px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <div style="min-width:0;">
-                  <div style="font-size:11px;font-weight:800;color:var(--primary);">진행 중인 개인 운동</div>
+                  <div style="font-size:11px;font-weight:800;color:var(--primary);">진행 중인 개인 운동 · <span id="active-elapsed">00:00</span></div>
                   <div id="active-workout-title" style="font-size:16px;font-weight:800;margin-top:2px;">오늘의 운동</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -1501,11 +1749,15 @@
           </div>
         </section>
 
-        <!-- TAB 3: 기구 찾기 -->
+        <!-- TAB 3: 운동 찾기 (Renamed from 기구 찾기) -->
         <section id="tab-machines" class="tab-panel hidden">
-          <input id="machine-search" class="input-box" type="search" oninput="renderMachines()" placeholder="기구 또는 운동 방법 검색" />
+          <div class="page-title-row">
+            <h2 class="page-title">운동 찾기</h2>
+            <span id="machine-count-badge" class="badge blue">0개</span>
+          </div>
+          <input id="machine-search" class="input-box" type="search" oninput="renderMachines()" placeholder="운동 이름, 기구 또는 부위 검색" />
           <div id="machine-parts" class="chip-row"></div>
-          <div id="machine-list" class="machine-grid"></div>
+          <div id="machine-list" class="exercise-guide-list"></div>
         </section>
 
         <!-- TAB 4: 성장 기록 -->
@@ -1574,7 +1826,7 @@
           <span class="nav-ic">🏋️</span><span>운동 시작</span>
         </button>
         <button type="button" class="nav-btn" data-tab="machines" onclick="switchTab('machines')">
-          <span class="nav-ic">🔍</span><span>기구 찾기</span>
+          <span class="nav-ic">🔍</span><span>운동 찾기</span>
         </button>
         <button type="button" class="nav-btn" data-tab="growth" onclick="switchTab('growth')">
           <span class="nav-ic">📈</span><span>성장 기록</span>
@@ -1622,20 +1874,35 @@
       </div>
     </div>
 
-    <!-- Machine Detail Modal -->
+    <!-- Exercise / Machine Detail Modal (UPGRADE #4: Data-Saving On-Demand Media Viewer) -->
     <div id="modal-machine" class="modal-backdrop hidden" onclick="closeMachineModal()">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <div class="modal-head">
-          <div>
+          <div style="min-width:0;">
             <span id="md-part" class="badge blue">부위</span>
-            <h3 id="md-name" style="margin:6px 0 0;font-size:18px;font-weight:800;">기구 이름</h3>
+            <h3 id="md-name" style="margin:6px 0 0;font-size:19px;font-weight:900;color:var(--text-strong);letter-spacing:-0.02em;">운동 이름</h3>
           </div>
           <button type="button" class="modal-close" onclick="closeMachineModal()">✕</button>
         </div>
-        <div id="md-media"></div>
-        <div style="background:var(--card-sub);border-radius:16px;padding:14px;">
-          <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px;">기구 설정 및 운동 방법</div>
-          <div id="md-desc" style="font-size:13.5px;white-space:pre-line;line-height:1.55;"></div>
+
+        <!-- Media Stage (Default: Image Only, Zero Auto-Load of Video/GIF) -->
+        <div>
+          <div id="md-viewer-stage" class="viewer-stage"></div>
+          <div id="md-image-dots" class="viewer-dots hidden"></div>
+        </div>
+
+        <!-- 3 On-Demand Media Control Buttons -->
+        <div class="media-controls-grid">
+          <button type="button" id="md-btn-image" class="media-ctrl-btn" onclick="switchMachineMediaMode('image')">🖼️ 이미지</button>
+          <button type="button" id="md-btn-video" class="media-ctrl-btn" onclick="switchMachineMediaMode('video')">▶️ 영상 보기</button>
+          <button type="button" id="md-btn-gif" class="media-ctrl-btn" onclick="switchMachineMediaMode('gif')">🎞️ 움짤 보기</button>
+        </div>
+        <div class="data-saver-caption">데이터 절약: 영상·움짤은 버튼을 누를 때만 불러옵니다.</div>
+
+        <!-- Readable Guide Description Card -->
+        <div class="guide-desc-card">
+          <div class="guide-desc-head">📋 기구 설정 및 운동 방법</div>
+          <div id="md-desc" class="guide-desc-body"></div>
         </div>
       </div>
     </div>
@@ -1669,7 +1936,7 @@
           <label class="field-label" for="finish-review">오늘 운동 한줄평</label>
           <textarea id="finish-review" class="input-box" rows="3" placeholder="오늘 컨디션이나 느낀 점을 간단히 남겨보세요!"></textarea>
         </div>
-        <button type="button" class="btn-primary" onclick="saveActiveWorkoutLog()">운동 완료 저장</button>
+        <button type="button" class="btn-primary" onclick="saveActiveWorkoutLog()">운동 완료</button>
       </div>
     </div>
 
@@ -1740,7 +2007,7 @@
         </div>
         <input id="add-ex-search" class="input-box" type="search" oninput="renderAddExList()" placeholder="추가할 운동 검색" />
         <div id="add-ex-parts" class="chip-row"></div>
-        <div id="add-ex-list" style="display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow-y:auto;"></div>
+        <div id="add-ex-list" style="display:flex;flex-direction:column;gap:10px;max-height:48dvh;overflow-y:auto;"></div>
       </div>
     </div>
 
@@ -1763,15 +2030,15 @@
     // ---------------------------------------------------------
     // 1. CONSTANTS & STATE
     // ---------------------------------------------------------
-    const DB_URL = 'https://pt-schedule-pro-default-rtdb.asia-southeast1.firebasedatabase.app';
-    const STORAGE_KEYS = {
+    var DB_URL = 'https://pt-schedule-pro-default-rtdb.asia-southeast1.firebasedatabase.app';
+    var STORAGE_KEYS = {
       MEMBER_ID: 'pt_member_id',
       CRED_KEY: 'pt_cred_key',
       SAVED_ID: 'pt_member_saved_id',
       THEME: 'pt_member_theme'
     };
 
-    const DAILY_GREETINGS = [
+    var DAILY_GREETINGS = [
       '일요일에도 가볍게 몸 풀어볼까요? ☀️',
       '월요병은 땀으로 날려버려요! 💪',
       '화요일도 어제보다 한 걸음 더! 🔥',
@@ -1781,11 +2048,27 @@
       '주말에도 나를 위한 건강한 투자! 🏋️'
     ];
 
-    const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+    var WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
-    // 11 Percentage Tiers (0, 1-15, 16-30, 31-45, 46-60, 61-75, 76-90, 91-99, 100, 101-125, 126+)
-    // Every message has an explicit escaped \n for balanced 2-line display.
-    const ACHIEVEMENT_TIERS = [
+    // Part accent color helper for high-readability list
+    var PART_COLORS = {
+      '가슴': { bar: '#2563eb', badge: 'blue' },
+      '등':   { bar: '#4f46e5', badge: 'purple' },
+      '하체': { bar: '#d97706', badge: 'amber' },
+      '어깨': { bar: '#0891b2', badge: 'blue' },
+      '팔':   { bar: '#7c3aed', badge: 'purple' },
+      '복근': { bar: '#dc2626', badge: 'red' },
+      '코어': { bar: '#dc2626', badge: 'red' },
+      '전신': { bar: '#059669', badge: 'green' },
+      '유산소': { bar: '#10b981', badge: 'green' }
+    };
+
+    function getPartStyle(part) {
+      return PART_COLORS[part] || { bar: '#2563eb', badge: 'blue' };
+    }
+
+    // 11 Percentage Tiers (0, 1-15, 16-30, 31-45, 46-60, 61-75, 76-90, 91-99, 100-110, 111-125, 126+)
+    var ACHIEVEMENT_TIERS = [
       {
         match: function(r) { return r <= 0; },
         messages: [
@@ -1859,7 +2142,7 @@
         ]
       },
       {
-        match: function(r) { return r === 100; },
+        match: function(r) { return r >= 100 && r <= 110; },
         messages: [
           '🎉 목표 100% 완벽 달성! 👏\n트레이너가 기립박수 치는 중!',
           '목표 클리어했습니다 🥩\n오늘은 당당하게 맛있는 거 드세요',
@@ -1868,10 +2151,10 @@
         ]
       },
       {
-        match: function(r) { return r >= 101 && r <= 125; },
+        match: function(r) { return r >= 111 && r <= 125; },
         messages: [
           '목표 초과 달성! 🏠😂\n헬스장에 월세 내고 사시나요?',
-          '100%를 가볍게 돌파했어요 🔥\n이 열정이면 근성장 무조건이죠!',
+          '110%를 가볍게 돌파했어요 🔥\n이 열정이면 근성장 무조건이죠!',
           '트레이너가 감동해서 🥹👏\n눈물을 훔치고 있습니다!',
           '한계를 멋지게 넘는 중! 🧘‍♂️\n휴식과 스트레칭도 꼭 챙겨요'
         ]
@@ -1887,7 +2170,7 @@
       }
     ];
 
-    const RATING_ICONS = [
+    var RATING_ICONS = [
       { key: 'star',     emoji: '⭐', label: '별' },
       { key: 'muscle',   emoji: '💪', label: '운동' },
       { key: 'dumbbell', emoji: '🏋️', label: '덤벨' },
@@ -1895,7 +2178,7 @@
       { key: 'vomit',    emoji: '🤮', label: '토함' }
     ];
 
-    const state = {
+    var state = {
       memberId: null,
       credKey: null,
       profile: null,
@@ -1909,6 +2192,7 @@
       pickPart: '전체',
       pickedIds: new Set(),
       activeWorkout: null,
+      elapsedInterval: null,
       defaultRestSeconds: 60,
       finishRating: 5,
       finishRatingIcon: 'star',
@@ -1925,6 +2209,11 @@
       restTimer: { remaining: 0, paused: false, interval: null },
       cardioTimers: {},
       machinePart: '전체',
+      machineModal: {
+        parsed: null,
+        mode: 'image',
+        imgIdx: 0
+      },
       growthSelectedEx: null,
       growthMetric: 'maxWeight',
       pollTimer: null
@@ -1937,9 +2226,7 @@
       try {
         var store = useSession ? window.sessionStorage : window.localStorage;
         return store ? store.getItem(key) : null;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
     function safeSet(key, val, useSession) {
@@ -2102,6 +2389,42 @@
       return null;
     }
 
+    // Parse all media sources for a machine/exercise guide item (backward + forward compatible)
+    function parseMachineMedia(m) {
+      var images = [];
+      function addImg(url) {
+        var u = String(url || '').trim();
+        if (u && images.indexOf(u) === -1) images.push(u);
+      }
+
+      // Priority for default viewer: guideImage(s) -> mediaUrl (if image) -> image
+      if (m.guideImage) addImg(m.guideImage);
+      if (Array.isArray(m.guideImages)) m.guideImages.forEach(addImg);
+      if (m.mediaType === 'image' && m.mediaUrl) addImg(m.mediaUrl);
+      if (m.image) addImg(m.image);
+
+      var thumb = String(m.image || m.guideImage || (m.mediaType === 'image' ? m.mediaUrl : '') || '').trim();
+
+      var youtubeRaw = '';
+      if (m.youtubeUrl) youtubeRaw = String(m.youtubeUrl).trim();
+      else if (m.mediaType === 'youtube' && m.mediaUrl) youtubeRaw = String(m.mediaUrl).trim();
+      else if (m.mediaUrl && /youtube\.com|youtu\.be/i.test(String(m.mediaUrl))) youtubeRaw = String(m.mediaUrl).trim();
+
+      var youtubeEmbed = getYouTubeEmbedUrl(youtubeRaw);
+
+      var gifUrl = '';
+      if (m.gifUrl) gifUrl = String(m.gifUrl).trim();
+      else if (m.mediaType === 'gif' && m.mediaUrl) gifUrl = String(m.mediaUrl).trim();
+
+      return {
+        thumb: thumb,
+        images: images,
+        youtubeRaw: youtubeRaw,
+        youtubeEmbed: youtubeEmbed,
+        gifUrl: gifUrl
+      };
+    }
+
     // ---------------------------------------------------------
     // 3. SHA-256 (Web Crypto + Pure JS Fallback)
     // ---------------------------------------------------------
@@ -2177,7 +2500,7 @@
       document.querySelectorAll('.theme-icon').forEach(function(el) {
         el.textContent = isDark ? '☀️' : '🌙';
       });
-      var meta = document.getElementById('theme-color-meta');
+      var meta = document.getElementById('meta-theme-color');
       if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#2563eb');
       safeSet(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light', false);
     }
@@ -2249,8 +2572,8 @@
           return;
         }
         if (lookup.approved !== true) {
-          showLoginNotice('트레이너 승인 대기 중 또는 이용 제한 계정입니다.');
-          showToast('트레이너 승인 대기 중 또는 이용 제한 계정입니다.', 'warn');
+          showLoginNotice('트레이너 승인 대기 중이거나 이용이 제한된 계정입니다.');
+          showToast('트레이너 승인 대기 중이거나 이용이 제한된 계정입니다.', 'warn');
           return;
         }
 
@@ -2289,7 +2612,7 @@
       var catalog = results[1] || {};
 
       if (!profile || profile.approved !== true) {
-        forceLogout('트레이너 승인 대기 중 또는 이용 제한 계정입니다. 재승인 시 기존 데이터로 이어서 이용할 수 있습니다.');
+        forceLogout('트레이너 승인 대기 중이거나 이용이 제한된 계정입니다. 재승인 시 기존 데이터로 이어서 이용할 수 있습니다.');
         return;
       }
 
@@ -2359,6 +2682,7 @@
       stopPolling();
       stopRestTimer();
       stopAllCardioTimers();
+      stopElapsedTimer();
       safeRemove(STORAGE_KEYS.MEMBER_ID, false);
       safeRemove(STORAGE_KEYS.CRED_KEY, false);
       safeRemove(STORAGE_KEYS.MEMBER_ID, true);
@@ -2602,7 +2926,7 @@
 
       var html = '';
 
-      // Session History (NO "PT" word, NO deduction info)
+      // Session History (NO "PT" prefix, NO 차감/미차감 info)
       pts.forEach(function(pt) {
         var badge = '';
         if (pt.status === 'canceled') badge = '<span class="badge red">🔴 취소</span>';
@@ -2771,7 +3095,7 @@
         if (ex.isCardio) {
           return '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-              '<div><span class="badge green">유산소</span> <strong style="font-size:13px;">' + escapeHtml(ex.name) + '</strong></div>' +
+              '<div><span class="badge green">유산소</span> <strong style="font-size:13.5px;">' + escapeHtml(ex.name) + '</strong></div>' +
               '<button type="button" style="color:var(--red);font-size:12px;font-weight:700;" onclick="removeEditorEx(' + exIdx + ')">삭제</button>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
@@ -2791,7 +3115,7 @@
 
         return '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div><span class="badge blue">' + escapeHtml(ex.part || '근력') + '</span> <strong style="font-size:13px;">' + escapeHtml(ex.name) + '</strong></div>' +
+            '<div><span class="badge blue">' + escapeHtml(ex.part || '근력') + '</span> <strong style="font-size:13.5px;">' + escapeHtml(ex.name) + '</strong></div>' +
             '<button type="button" style="color:var(--red);font-size:12px;font-weight:700;" onclick="removeEditorEx(' + exIdx + ')">삭제</button>' +
           '</div>' + setsHtml +
           '<button type="button" class="btn-soft" style="height:34px;font-size:12px;color:var(--primary);" onclick="addEditorSet(' + exIdx + ')">+ 세트 추가</button></div>';
@@ -2867,6 +3191,7 @@
       };
 
       try {
+        // PATCH preserves trainerComment, trainerEmoji, feedbackUpdatedAt on edit
         if (isEdit) {
           await fbPatch('/memberProfiles/' + state.memberId + '/workoutLogs/' + logId + '.json', payload);
         } else {
@@ -2891,7 +3216,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. TAB 2: WORKOUT RUNNER
+    // 10. TAB 2: WORKOUT RUNNER & HIGH-READABILITY DIRECT PICK
     // ---------------------------------------------------------
     function renderWorkoutTab() {
       var hasActive = Boolean(state.activeWorkout);
@@ -2934,9 +3259,9 @@
 
       box.innerHTML = (cr.comment ? '<div class="trainer-fb"><span style="font-size:22px;">💬</span><div><div style="font-size:11px;font-weight:800;color:var(--indigo);">트레이너 코멘트</div><div style="font-size:13px;margin-top:3px;word-break:keep-all;">' + escapeHtml(cr.comment) + '</div></div></div>' : '') +
         '<div class="card" style="display:flex;flex-direction:column;gap:12px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:15px;">🔥 트레이너가 강추하는 맞춤 운동</strong><span class="badge blue">' + items.length + '종목</span></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:15.5px;">🔥 트레이너가 강추하는 맞춤 운동</strong><span class="badge blue">' + items.length + '종목</span></div>' +
           '<div class="log-ex-box">' + (itemsHtml || '<div style="padding:8px 0;font-size:12px;color:var(--muted);">종목 없음</div>') + '</div>' +
-          (items.length ? '<button type="button" class="btn-primary" onclick="startCustomRoutineWorkout()">맞춤 운동 시작하기</button>' : '') +
+          (items.length ? '<button type="button" class="btn-primary" onclick="startCustomRoutineWorkout()">이 루틴으로 운동 시작</button>' : '') +
         '</div>';
     }
 
@@ -2972,6 +3297,7 @@
       startWorkoutFromItems(rt.title || '추천 루틴', toArray(rt.items));
     }
 
+    // UPGRADE #2: High-readability exercise card list
     function renderPickExercises() {
       var allEx = state.catalog.exercises || [];
       var parts = ['전체'].concat(Array.from(new Set(allEx.map(function(e) { return e.part; }).filter(Boolean))));
@@ -2990,10 +3316,20 @@
       document.getElementById('pick-list').innerHTML = filtered.length ? filtered.map(function(e) {
         var checked = state.pickedIds.has(e.id);
         var isCardio = e.part === '유산소';
-        return '<button type="button" class="pick-item ' + (checked ? 'checked' : '') + '" onclick="togglePickExercise(\'' + escapeHtml(e.id) + '\')">' +
-          '<div style="min-width:0;"><div><span class="badge ' + (isCardio ? 'green' : 'gray') + '">' + escapeHtml(e.part || '기타') + '</span> <strong style="font-size:14px;">' + escapeHtml(e.name) + '</strong></div>' +
-          (e.memo ? '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">' + escapeHtml(e.memo) + '</div>' : '') + '</div>' +
-          '<span class="pick-check">' + (checked ? '✓' : '') + '</span></button>';
+        var ps = getPartStyle(e.part);
+        return '<button type="button" class="pick-card ' + (checked ? 'checked' : '') + '" style="--accent-color:' + ps.bar + ';" onclick="togglePickExercise(\'' + escapeHtml(e.id) + '\')">' +
+          '<span class="pick-check-box">' + (checked ? '✓' : '') + '</span>' +
+          '<div class="pick-card-body">' +
+            '<div class="pick-card-top">' +
+              '<div class="pick-ex-name">' + escapeHtml(e.name) + '</div>' +
+              '<div class="pick-badges">' +
+                '<span class="badge ' + ps.badge + '">' + escapeHtml(e.part || '기타') + '</span>' +
+                '<span class="badge ' + (isCardio ? 'green' : 'gray') + '">' + (isCardio ? '유산소' : '근력') + '</span>' +
+              '</div>' +
+            '</div>' +
+            (e.memo ? '<div class="pick-memo">' + escapeHtml(e.memo) + '</div>' : '') +
+          '</div>' +
+        '</button>';
       }).join('') : '<div class="empty-box">검색 결과가 없습니다.</div>';
 
       var count = state.pickedIds.size;
@@ -3064,9 +3400,23 @@
       };
     }
 
+    function startElapsedTimer() {
+      stopElapsedTimer();
+      state.elapsedInterval = setInterval(function() {
+        if (!state.activeWorkout) { stopElapsedTimer(); return; }
+        var el = document.getElementById('active-elapsed');
+        if (el) el.textContent = formatMMSS((Date.now() - state.activeWorkout.startedAt) / 1000);
+      }, 1000);
+    }
+
+    function stopElapsedTimer() {
+      if (state.elapsedInterval) { clearInterval(state.elapsedInterval); state.elapsedInterval = null; }
+    }
+
     function startWorkoutFromItems(title, items) {
       stopAllCardioTimers();
-      state.activeWorkout = { title: title, exercises: items.map(createActiveExerciseObj) };
+      state.activeWorkout = { title: title, startedAt: Date.now(), exercises: items.map(createActiveExerciseObj) };
+      startElapsedTimer();
       renderWorkoutTab();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3075,6 +3425,8 @@
       var aw = state.activeWorkout;
       if (!aw) return;
       document.getElementById('active-workout-title').textContent = aw.title;
+      var el = document.getElementById('active-elapsed');
+      if (el) el.textContent = formatMMSS((Date.now() - aw.startedAt) / 1000);
 
       var total = 0, done = 0;
       aw.exercises.forEach(function(ex) {
@@ -3089,7 +3441,7 @@
         if (ex.isCardio) {
           return '<div class="card" style="display:flex;flex-direction:column;gap:10px;' + (ex.done ? 'border-color:var(--green);' : '') + '">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-              '<div><span class="badge green">유산소</span> <strong style="font-size:14.5px;">' + escapeHtml(ex.name) + '</strong></div>' +
+              '<div><span class="badge green">유산소</span> <strong style="font-size:15px;">' + escapeHtml(ex.name) + '</strong></div>' +
               '<button type="button" style="color:var(--muted);font-weight:800;" onclick="removeActiveExercise(' + exIdx + ')">✕</button>' +
             '</div>' +
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
@@ -3125,7 +3477,7 @@
 
         return '<div class="card" style="display:flex;flex-direction:column;gap:10px;' + (allDone ? 'border-color:var(--green);' : '') + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<div><span class="badge blue">' + escapeHtml(ex.part) + '</span> <strong style="font-size:14.5px;">' + escapeHtml(ex.name) + '</strong></div>' +
+            '<div><span class="badge blue">' + escapeHtml(ex.part) + '</span> <strong style="font-size:15px;">' + escapeHtml(ex.name) + '</strong></div>' +
             '<button type="button" style="color:var(--muted);font-weight:800;" onclick="removeActiveExercise(' + exIdx + ')">✕</button>' +
           '</div>' +
           '<div class="set-grid" style="font-size:11px;font-weight:700;color:var(--muted);text-align:center;"><span>세트</span><span>중량</span><span>횟수</span><span>완료</span></div>' +
@@ -3192,6 +3544,7 @@
       if (!ok) return;
       stopRestTimer();
       stopAllCardioTimers();
+      stopElapsedTimer();
       state.activeWorkout = null;
       renderWorkoutTab();
     }
@@ -3339,9 +3692,16 @@
       });
 
       document.getElementById('add-ex-list').innerHTML = filtered.length ? filtered.map(function(e) {
-        return '<button type="button" class="pick-item" onclick="selectAddExercise(\'' + escapeHtml(e.id) + '\')">' +
-          '<div><span class="badge ' + (e.part === '유산소' ? 'green' : 'blue') + '">' + escapeHtml(e.part || '기타') + '</span> <strong style="font-size:13.5px;">' + escapeHtml(e.name) + '</strong></div>' +
-          '<span style="color:var(--primary);font-size:12.5px;font-weight:800;">+ 추가</span></button>';
+        var ps = getPartStyle(e.part);
+        return '<button type="button" class="pick-card" style="--accent-color:' + ps.bar + ';padding:12px 14px 12px 16px;" onclick="selectAddExercise(\'' + escapeHtml(e.id) + '\')">' +
+          '<div class="pick-card-body">' +
+            '<div class="pick-card-top">' +
+              '<div class="pick-ex-name" style="font-size:15.5px;">' + escapeHtml(e.name) + '</div>' +
+              '<span class="badge ' + ps.badge + '">' + escapeHtml(e.part || '기타') + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<span style="color:var(--primary);font-size:12.5px;font-weight:800;align-self:center;flex-shrink:0;">+ 추가</span>' +
+        '</button>';
       }).join('') : '<div class="empty-box">등록된 운동 종목이 없습니다.</div>';
     }
 
@@ -3447,6 +3807,7 @@
 
       stopRestTimer();
       stopAllCardioTimers();
+      stopElapsedTimer();
       state.activeWorkout = null;
       closeModal('modal-finish');
 
@@ -3458,7 +3819,7 @@
     }
 
     // ---------------------------------------------------------
-    // 11. TAB 3: MACHINES
+    // 11. TAB 3: 운동 찾기 (UPGRADES #1, #3, #4)
     // ---------------------------------------------------------
     function renderMachines() {
       var machines = state.catalog.machines || [];
@@ -3475,23 +3836,38 @@
         return mp && mq;
       });
 
+      var countEl = document.getElementById('machine-count-badge');
+      if (countEl) countEl.textContent = filtered.length + '개';
+
       var container = document.getElementById('machine-list');
       if (!filtered.length) {
-        container.innerHTML = '<div class="empty-box" style="grid-column:1/-1;">일치하는 기구 가이드가 없습니다.</div>';
+        container.innerHTML = '<div class="empty-box">일치하는 운동 가이드가 없습니다.</div>';
         return;
       }
 
       container.innerHTML = filtered.map(function(m) {
-        var tag = m.mediaType === 'youtube' ? '▶ 영상' : (m.mediaType === 'gif' ? '🎞 GIF' : '');
-        var imgTag = m.image
-          ? '<img src="' + escapeHtml(m.image) + '" alt="' + escapeHtml(m.name) + '" onerror="this.style.display=\'none\'" />'
-          : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;">🏋️</div>';
-        return '<button type="button" class="machine-card" onclick="openMachineModal(\'' + escapeHtml(m.id) + '\')">' +
-          '<div class="machine-thumb">' + imgTag + (tag ? '<span class="media-tag">' + tag + '</span>' : '') + '</div>' +
-          '<div style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;">' +
-            '<span class="badge blue" style="align-self:flex-start;">' + escapeHtml(m.part || '기구') + '</span>' +
-            '<strong style="font-size:13px;">' + escapeHtml(m.name) + '</strong>' +
-          '</div></button>';
+        var media = parseMachineMedia(m);
+        var ps = getPartStyle(m.part);
+        var imgTag = media.thumb
+          ? '<img src="' + escapeHtml(media.thumb) + '" alt="' + escapeHtml(m.name) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" /><div style="display:none;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">이미지 없음</span></div>'
+          : '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">등록된 이미지 없음</span></div>';
+
+        var pills = '';
+        if (media.images.length) pills += '<span class="badge gray">🖼️ 이미지</span>';
+        if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge red">▶️ 영상</span>';
+        if (media.gifUrl) pills += '<span class="badge green">🎞️ 움짤</span>';
+
+        return '<button type="button" class="guide-card" onclick="openMachineModal(\'' + escapeHtml(m.id) + '\')">' +
+          '<div class="guide-thumb-frame">' + imgTag + '</div>' +
+          '<div class="guide-card-body">' +
+            '<div class="guide-card-meta">' +
+              '<span class="badge ' + ps.badge + '">' + escapeHtml(m.part || '운동') + '</span>' +
+              '<div class="guide-media-pills">' + pills + '</div>' +
+            '</div>' +
+            '<h3 class="guide-card-name">' + escapeHtml(m.name) + '</h3>' +
+            (m.desc ? '<p class="guide-card-desc">' + escapeHtml(m.desc) + '</p>' : '') +
+          '</div>' +
+        '</button>';
       }).join('');
     }
 
@@ -3500,30 +3876,104 @@
     function openMachineModal(id) {
       var m = (state.catalog.machines || []).find(function(item) { return item.id === id; });
       if (!m) return;
-      document.getElementById('md-part').textContent = m.part || '기구';
-      document.getElementById('md-name').textContent = m.name || '';
-      document.getElementById('md-desc').textContent = m.desc || '등록된 상세 설명이 없습니다.';
 
-      var mediaEl = document.getElementById('md-media');
-      if (m.mediaType === 'youtube' && m.mediaUrl) {
-        var embed = getYouTubeEmbedUrl(m.mediaUrl);
-        if (embed) {
-          mediaEl.innerHTML = '<div class="video-wrap"><iframe src="' + embed + '" title="' + escapeHtml(m.name) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
-        } else {
-          mediaEl.innerHTML = '<a href="' + escapeHtml(m.mediaUrl) + '" target="_blank" rel="noopener" style="display:block;padding:14px;text-align:center;color:var(--primary);font-weight:700;">▶ 유튜브 영상 보러가기</a>';
-        }
-      } else if (m.mediaType === 'gif' && m.mediaUrl) {
-        mediaEl.innerHTML = '<img src="' + escapeHtml(m.mediaUrl) + '" alt="' + escapeHtml(m.name) + '" style="width:100%;max-height:260px;object-fit:cover;border-radius:16px;display:block;" />';
-      } else if (m.image) {
-        mediaEl.innerHTML = '<img src="' + escapeHtml(m.image) + '" alt="' + escapeHtml(m.name) + '" style="width:100%;max-height:240px;object-fit:cover;border-radius:16px;display:block;" />';
-      } else {
-        mediaEl.innerHTML = '';
-      }
+      var parsed = parseMachineMedia(m);
+      var ps = getPartStyle(m.part);
+      var partEl = document.getElementById('md-part');
+      partEl.className = 'badge ' + ps.badge;
+      partEl.textContent = m.part || '운동';
+
+      document.getElementById('md-name').textContent = m.name || '';
+      document.getElementById('md-desc').textContent = m.desc || '등록된 기구 설정 및 운동 방법이 없습니다.';
+
+      state.machineModal = {
+        parsed: parsed,
+        mode: 'image',
+        imgIdx: 0
+      };
+
+      renderMachineMediaViewer();
       openModal('modal-machine');
     }
 
+    function switchMachineMediaMode(mode) {
+      var p = state.machineModal.parsed;
+      if (!p) return;
+      if (mode === 'image' && !p.images.length) return;
+      if (mode === 'video' && !p.youtubeEmbed && !p.youtubeRaw) return;
+      if (mode === 'gif' && !p.gifUrl) return;
+      state.machineModal.mode = mode;
+      renderMachineMediaViewer();
+    }
+
+    function selectMachineImageIdx(idx) {
+      state.machineModal.imgIdx = idx;
+      state.machineModal.mode = 'image';
+      renderMachineMediaViewer();
+    }
+
+    function renderMachineMediaViewer() {
+      var p = state.machineModal.parsed;
+      var mode = state.machineModal.mode;
+      var stage = document.getElementById('md-viewer-stage');
+      var dotsEl = document.getElementById('md-image-dots');
+
+      var btnImg = document.getElementById('md-btn-image');
+      var btnVid = document.getElementById('md-btn-video');
+      var btnGif = document.getElementById('md-btn-gif');
+
+      var hasImg = p && p.images.length > 0;
+      var hasVid = p && Boolean(p.youtubeEmbed || p.youtubeRaw);
+      var hasGif = p && Boolean(p.gifUrl);
+
+      btnImg.disabled = !hasImg;
+      btnVid.disabled = !hasVid;
+      btnGif.disabled = !hasGif;
+
+      btnImg.className = 'media-ctrl-btn' + (mode === 'image' && hasImg ? ' active' : '');
+      btnVid.className = 'media-ctrl-btn' + (hasVid ? ' video-ready' : '') + (mode === 'video' ? ' active' : '');
+      btnGif.className = 'media-ctrl-btn' + (hasGif ? ' gif-ready' : '') + (mode === 'gif' ? ' active' : '');
+
+      // Clear stage first so previous iframe/GIF stops network usage immediately
+      stage.innerHTML = '';
+      dotsEl.classList.add('hidden');
+      dotsEl.innerHTML = '';
+
+      if (mode === 'video' && hasVid) {
+        if (p.youtubeEmbed) {
+          stage.innerHTML = '<div class="video-wrap"><iframe src="' + p.youtubeEmbed + '" title="운동 가이드 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+        } else {
+          stage.innerHTML = '<a href="' + escapeHtml(p.youtubeRaw) + '" target="_blank" rel="noopener" style="padding:20px;color:var(--primary);font-weight:800;text-decoration:none;">▶️ 유튜브에서 영상 보기</a>';
+        }
+        return;
+      }
+
+      if (mode === 'gif' && hasGif) {
+        stage.innerHTML = '<img src="' + escapeHtml(p.gifUrl) + '" alt="운동 가이드 움짤" />';
+        return;
+      }
+
+      // Default: Image view (Data Saver)
+      if (hasImg) {
+        var idx = Math.min(state.machineModal.imgIdx, p.images.length - 1);
+        stage.innerHTML = '<img src="' + escapeHtml(p.images[idx]) + '" alt="운동 가이드 이미지" />';
+        if (p.images.length > 1) {
+          dotsEl.classList.remove('hidden');
+          dotsEl.innerHTML = p.images.map(function(_, i) {
+            return '<button type="button" class="viewer-dot-btn ' + (i === idx ? 'active' : '') + '" onclick="selectMachineImageIdx(' + i + ')">이미지 ' + (i + 1) + '</button>';
+          }).join('');
+        }
+      } else {
+        stage.innerHTML = '<div style="padding:28px 16px;text-align:center;color:var(--muted);"><div style="font-size:32px;margin-bottom:6px;">🖼️</div><div style="font-size:13px;font-weight:700;">등록된 이미지가 없습니다</div>' +
+          ((hasVid || hasGif) ? '<div style="font-size:11.5px;margin-top:4px;">아래 버튼을 눌러 영상이나 움짤을 확인해 보세요.</div>' : '') + '</div>';
+      }
+    }
+
     function closeMachineModal() {
-      document.getElementById('md-media').innerHTML = '';
+      // Immediately clear iframe / GIF to stop playback & data usage
+      document.getElementById('md-viewer-stage').innerHTML = '';
+      document.getElementById('md-image-dots').innerHTML = '';
+      state.machineModal.parsed = null;
       closeModal('modal-machine');
     }
 
