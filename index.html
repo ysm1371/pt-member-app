@@ -2,14 +2,14 @@
 <html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="운동 파트너" />
+  <meta name="apple-mobile-web-app-title" content="나의 운동 파트너" />
   <meta id="meta-theme-color" name="theme-color" content="#2563eb" />
   <title>나의 운동 파트너</title>
   <style>
@@ -18,7 +18,7 @@
       --bg-outer: #f1f5f9;
       --card: #ffffff;
       --card-sub: #f1f5f9;
-      --media-bg: #eef2f6;
+      --surface-2: #eef2f6;
       --text: #0f172a;
       --text-strong: #020617;
       --muted: #64748b;
@@ -46,7 +46,7 @@
       --bg-outer: #020617;
       --card: #1e293b;
       --card-sub: #0f172a;
-      --media-bg: #0b1220;
+      --surface-2: #0b1220;
       --text: #f1f5f9;
       --text-strong: #ffffff;
       --muted: #94a3b8;
@@ -92,7 +92,7 @@
       touch-action: pan-y;
       background: var(--bg-outer);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
       line-height: 1.45;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
@@ -121,10 +121,10 @@
       display: none !important;
     }
 
-    /* App Shell: Natural document flow (NO scroll trapping) */
+    /* App Shell: Natural document scroll (NO scroll trapping) */
     #app-shell {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
@@ -151,7 +151,7 @@
       transform: translateX(-50%);
       z-index: 120;
       width: calc(100% - 32px);
-      max-width: 460px;
+      max-width: 448px;
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -326,7 +326,9 @@
 
     .btn-primary {
       width: 100%;
+      min-height: 48px;
       height: 48px;
+      flex-shrink: 0;
       border-radius: 15px;
       background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
       color: #ffffff;
@@ -343,17 +345,38 @@
 
     .btn-green {
       width: 100%;
+      min-height: 50px;
       height: 50px;
+      flex-shrink: 0;
       border-radius: 16px;
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #ffffff;
-      font-size: 15px;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 700;
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+
+    .btn-delete-log {
+      flex: 0 0 auto;
+      min-width: 96px;
+      min-height: 50px;
+      height: 50px;
+      padding: 0 14px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      background: var(--red-soft);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+      color: var(--red);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     .btn-soft {
@@ -468,7 +491,7 @@
       color: var(--muted);
       white-space: normal;
       word-break: keep-all;
-      line-height: 1.38;
+      line-height: 1.35;
     }
 
     .header-actions {
@@ -478,7 +501,6 @@
       flex-shrink: 0;
     }
 
-    /* Main Content: Natural vertical flow */
     #main-content {
       padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
     }
@@ -504,7 +526,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* Card */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -722,7 +743,6 @@
       align-items: center;
       gap: 5px;
     }
-
     .legend-item .dot { width: 8px; height: 8px; }
 
     .start-cta {
@@ -739,7 +759,6 @@
       justify-content: center;
     }
 
-    /* Date Detail */
     .section-head {
       display: flex;
       align-items: center;
@@ -783,12 +802,16 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
+      gap: 3px;
+      padding: 3px 8px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
+    }
+    .badge.xs {
+      padding: 2px 6px;
+      font-size: 10px;
     }
     .badge.blue { background: var(--primary-soft); color: var(--primary); }
     .badge.amber { background: var(--amber-soft); color: #d97706; }
@@ -859,7 +882,7 @@
       border-color: rgba(99, 102, 241, 0.35);
     }
 
-    /* ================= TAB 2: WORKOUT RUNNER & HIGH READABILITY PICK LIST ================= */
+    /* ================= TAB 2: WORKOUT RUNNER & PICK LIST ================= */
     .seg-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -910,7 +933,6 @@
       color: #ffffff;
     }
 
-    /* UPGRADE #2: High-Readability Exercise Picker Cards */
     .pick-card {
       width: 100%;
       position: relative;
@@ -924,7 +946,7 @@
       gap: 12px;
       text-align: left;
       overflow: hidden;
-      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .pick-card::before {
@@ -956,7 +978,6 @@
       font-weight: 900;
       flex-shrink: 0;
       margin-top: 1px;
-      transition: all 0.15s ease;
     }
 
     .pick-card.checked .pick-check-box {
@@ -1013,7 +1034,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
-      max-width: 488px;
+      max-width: 448px;
       z-index: 35;
     }
 
@@ -1075,7 +1096,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
-      max-width: 496px;
+      max-width: 456px;
       z-index: 38;
       background: #0f172a;
       color: #ffffff;
@@ -1099,14 +1120,110 @@
     .rest-btn.blue { background: #2563eb; }
     .rest-btn.red { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
 
-    /* ================= TAB 3: 운동 찾기 (UPGRADES #1, #3, #4) ================= */
-    .exercise-guide-list {
+    /* ================= TAB 3: 운동 찾기 (UPDATE #1: 3-MODE VIEW SWITCHER) ================= */
+    .view-switcher-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: -6px;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+    }
+
+    .view-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .view-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Mode 1: 2-Column Grid (Default) */
+    .machine-list-grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .guide-card-grid2 {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-thumb-grid2 {
+      width: 100%;
+      height: 132px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      padding: 4px;
+    }
+
+    .guide-thumb-grid2 img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .guide-body-grid2 {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .guide-name-grid2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
+    }
+
+    /* Mode 2: Large 1-Column */
+    .machine-list-large1 {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .guide-card {
+    .guide-card-large1 {
       width: 100%;
       background: var(--card);
       border: 1.5px solid var(--border);
@@ -1118,59 +1235,42 @@
       flex-direction: column;
     }
 
-    .guide-thumb-frame {
+    .guide-thumb-large1 {
       width: 100%;
       height: 210px;
-      background: var(--media-bg);
+      background: var(--surface-2);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      position: relative;
       border-bottom: 1px solid var(--border);
+      padding: 6px;
     }
 
-    .guide-thumb-frame img {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
+    .guide-thumb-large1 img {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
     }
 
-    .guide-card-body {
+    .guide-body-large1 {
       padding: 14px 16px 16px;
       display: flex;
       flex-direction: column;
       gap: 7px;
     }
 
-    .guide-card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .guide-media-pills {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .guide-card-name {
+    .guide-name-large1 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--text-strong);
       letter-spacing: -0.02em;
       line-height: 1.3;
     }
 
-    .guide-card-desc {
+    .guide-desc-preview {
       margin: 0;
       font-size: 13px;
       color: var(--muted);
@@ -1182,13 +1282,78 @@
       word-break: keep-all;
     }
 
+    /* Mode 3: Compact Horizontal List (No Thumbnails) */
+    .machine-list-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-card-list {
+      width: 100%;
+      position: relative;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px 13px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .guide-card-list::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4.5px;
+      background: var(--accent-color, var(--primary));
+    }
+
+    .guide-list-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .guide-name-list {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-strong);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guide-list-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .guide-media-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
     /* Detail Modal Media Viewer (Data Saver) */
     .viewer-stage {
       width: 100%;
       min-height: 220px;
       max-height: 310px;
       border-radius: 16px;
-      background: var(--media-bg);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       overflow: hidden;
       display: flex;
@@ -1312,7 +1477,7 @@
       font-weight: 500;
       color: var(--text-strong);
       letter-spacing: -0.015em;
-      white-space: pre-wrap;
+      white-space: pre-line;
       word-break: keep-all;
     }
 
@@ -1374,7 +1539,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       z-index: 40;
       background: var(--nav-bg);
       backdrop-filter: blur(12px);
@@ -1413,7 +1578,7 @@
       color: var(--primary);
     }
 
-    /* ================= MODALS ================= */
+    /* ================= MODALS (UPDATE #4: FIXED HEADER & FOOTER, SCROLLABLE BODY) ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1432,17 +1597,46 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       max-height: 90dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
       background: var(--card);
       border-radius: 26px 26px 0 0;
-      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.22s ease;
+    }
+
+    .modal-header {
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      padding: 18px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 18px 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      animation: slideUp 0.22s ease;
+    }
+
+    .modal-footer {
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .modal-dialog {
@@ -1455,13 +1649,6 @@
       flex-direction: column;
       gap: 14px;
       box-shadow: var(--shadow-md);
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .modal-close {
@@ -1532,8 +1719,8 @@
     }
 
     .rating-star-btn {
-      width: 50px;
-      height: 50px;
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
       display: inline-flex;
       align-items: center;
@@ -1637,7 +1824,7 @@
           <div class="header-info">
             <div class="header-name-row">
               <span id="header-name" class="header-name">회원 님</span>
-              <span id="header-pt-badge" class="pt-pill">잔여 0회</span>
+              <span id="header-pt-badge" class="pt-pill">PT 0회</span>
             </div>
             <p id="header-greeting" class="header-greeting"></p>
           </div>
@@ -1749,15 +1936,22 @@
           </div>
         </section>
 
-        <!-- TAB 3: 운동 찾기 (Renamed from 기구 찾기) -->
+        <!-- TAB 3: 운동 찾기 (UPDATE #1: 3-Mode View Switcher) -->
         <section id="tab-machines" class="tab-panel hidden">
           <div class="page-title-row">
             <h2 class="page-title">운동 찾기</h2>
             <span id="machine-count-badge" class="badge blue">0개</span>
           </div>
           <input id="machine-search" class="input-box" type="search" oninput="renderMachines()" placeholder="운동 이름, 기구 또는 부위 검색" />
+          <div class="view-switcher-row">
+            <div class="view-switcher" role="group" aria-label="목록 보기 방식">
+              <button type="button" class="view-btn" data-vmode="grid2" onclick="setMachineViewMode('grid2')">▦ 2열</button>
+              <button type="button" class="view-btn" data-vmode="large1" onclick="setMachineViewMode('large1')">▢ 대형 1열</button>
+              <button type="button" class="view-btn" data-vmode="list" onclick="setMachineViewMode('list')">☰ 목록</button>
+            </div>
+          </div>
           <div id="machine-parts" class="chip-row"></div>
-          <div id="machine-list" class="exercise-guide-list"></div>
+          <div id="machine-list"></div>
         </section>
 
         <!-- TAB 4: 성장 기록 -->
@@ -1839,70 +2033,69 @@
     <!-- MyPage Modal -->
     <div id="modal-mypage" class="modal-backdrop hidden" onclick="closeModal('modal-mypage')">
       <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="modal-head">
+        <div class="modal-header">
           <h3 style="margin:0;font-size:18px;font-weight:800;">마이페이지</h3>
           <button type="button" class="modal-close" onclick="closeModal('modal-mypage')">✕</button>
         </div>
-        <div style="background:var(--card-sub);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
-          <div style="display:flex;justify-content:space-between;">
-            <span style="color:var(--muted);">회원명</span>
-            <strong id="mp-name">-</strong>
+        <div class="modal-body">
+          <div style="background:var(--card-sub);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted);">회원명</span>
+              <strong id="mp-name">-</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted);">운동 시작일</span>
+              <strong id="mp-start">-</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted);">PT 잔여 현황</span>
+              <strong id="mp-pt" style="color:var(--primary);">-</strong>
+            </div>
           </div>
-          <div style="display:flex;justify-content:space-between;">
-            <span style="color:var(--muted);">운동 시작일</span>
-            <strong id="mp-start">-</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;">
-            <span style="color:var(--muted);">PT 잔여 현황</span>
-            <strong id="mp-pt" style="color:var(--primary);">-</strong>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:14px;">주간 개인 운동 다짐</strong>
+              <span id="mp-goal-label" style="font-size:12.5px;font-weight:800;color:var(--primary);">주 3회</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">설정한 횟수 × 4주 기준으로 월간 달성률이 계산됩니다.</div>
+            <div id="mp-goal-buttons" class="goal-grid"></div>
           </div>
         </div>
-
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:14px;">주간 개인 운동 다짐</strong>
-            <span id="mp-goal-label" style="font-size:12.5px;font-weight:800;color:var(--primary);">주 3회</span>
-          </div>
-          <div style="font-size:12px;color:var(--muted);">설정한 횟수 × 4주 기준으로 월간 달성률이 계산됩니다.</div>
-          <div id="mp-goal-buttons" class="goal-grid"></div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px;">
+        <div class="modal-footer" style="display:grid;grid-template-columns:1fr 1fr;">
           <button type="button" class="btn-soft" style="height:44px;" onclick="manualSync()">🔄 데이터 새로고침</button>
           <button type="button" class="btn-danger-soft" onclick="handleLogout()">로그아웃</button>
         </div>
       </div>
     </div>
 
-    <!-- Exercise / Machine Detail Modal (UPGRADE #4: Data-Saving On-Demand Media Viewer) -->
+    <!-- Exercise / Machine Detail Modal (Image-First Data Saver) -->
     <div id="modal-machine" class="modal-backdrop hidden" onclick="closeMachineModal()">
       <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="modal-head">
+        <div class="modal-header">
           <div style="min-width:0;">
             <span id="md-part" class="badge blue">부위</span>
             <h3 id="md-name" style="margin:6px 0 0;font-size:19px;font-weight:900;color:var(--text-strong);letter-spacing:-0.02em;">운동 이름</h3>
           </div>
           <button type="button" class="modal-close" onclick="closeMachineModal()">✕</button>
         </div>
+        <div class="modal-body">
+          <div>
+            <div id="md-viewer-stage" class="viewer-stage"></div>
+            <div id="md-image-dots" class="viewer-dots hidden"></div>
+          </div>
 
-        <!-- Media Stage (Default: Image Only, Zero Auto-Load of Video/GIF) -->
-        <div>
-          <div id="md-viewer-stage" class="viewer-stage"></div>
-          <div id="md-image-dots" class="viewer-dots hidden"></div>
-        </div>
+          <div class="media-controls-grid">
+            <button type="button" id="md-btn-image" class="media-ctrl-btn" onclick="switchMachineMediaMode('image')">🖼️ 이미지</button>
+            <button type="button" id="md-btn-video" class="media-ctrl-btn" onclick="switchMachineMediaMode('video')">▶️ 영상 보기</button>
+            <button type="button" id="md-btn-gif" class="media-ctrl-btn" onclick="switchMachineMediaMode('gif')">🎞️ 움짤 보기</button>
+          </div>
+          <div class="data-saver-caption">데이터 절약: 영상·움짤은 버튼을 누를 때만 불러옵니다.</div>
 
-        <!-- 3 On-Demand Media Control Buttons -->
-        <div class="media-controls-grid">
-          <button type="button" id="md-btn-image" class="media-ctrl-btn" onclick="switchMachineMediaMode('image')">🖼️ 이미지</button>
-          <button type="button" id="md-btn-video" class="media-ctrl-btn" onclick="switchMachineMediaMode('video')">▶️ 영상 보기</button>
-          <button type="button" id="md-btn-gif" class="media-ctrl-btn" onclick="switchMachineMediaMode('gif')">🎞️ 움짤 보기</button>
-        </div>
-        <div class="data-saver-caption">데이터 절약: 영상·움짤은 버튼을 누를 때만 불러옵니다.</div>
-
-        <!-- Readable Guide Description Card -->
-        <div class="guide-desc-card">
-          <div class="guide-desc-head">📋 기구 설정 및 운동 방법</div>
-          <div id="md-desc" class="guide-desc-body"></div>
+          <div class="guide-desc-card">
+            <div class="guide-desc-head">📋 기구 설정 및 운동 방법</div>
+            <div id="md-desc" class="guide-desc-body"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1910,104 +2103,117 @@
     <!-- Workout Completion Modal -->
     <div id="modal-finish" class="modal-backdrop hidden" onclick="closeModal('modal-finish')">
       <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="modal-head">
+        <div class="modal-header">
           <h3 style="margin:0;font-size:18px;font-weight:800;">🎉 오늘 개인 운동 완료</h3>
           <button type="button" class="modal-close" onclick="closeModal('modal-finish')">✕</button>
         </div>
-        <div id="finish-summary" style="background:var(--green-soft);color:var(--green);border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;"></div>
-        <div>
-          <label class="field-label" for="finish-date">운동 날짜</label>
-          <input id="finish-date" class="input-box" type="date" />
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="rating-icon-bar">
-            <span style="font-size:11.5px;font-weight:700;color:var(--muted);">아이콘 변경</span>
-            <div id="finish-icon-shapes" class="rating-icon-chips"></div>
+        <div class="modal-body">
+          <div id="finish-summary" style="background:var(--green-soft);color:var(--green);border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;"></div>
+          <div>
+            <label class="field-label" for="finish-date">운동 날짜</label>
+            <input id="finish-date" class="input-box" type="date" />
           </div>
-          <div class="rating-score-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:13px;">오늘 운동 만족도</strong>
-              <span id="finish-rating-score" class="badge blue">5 / 5점</span>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="rating-icon-bar">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">아이콘 변경</span>
+              <div id="finish-icon-shapes" class="rating-icon-chips"></div>
             </div>
-            <div id="finish-rating-buttons" class="rating-stars-row"></div>
+            <div class="rating-score-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">오늘 운동 만족도</strong>
+                <span id="finish-rating-score" class="badge blue">5 / 5점</span>
+              </div>
+              <div id="finish-rating-buttons" class="rating-stars-row"></div>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="finish-review">오늘 운동 한줄평</label>
+            <textarea id="finish-review" class="input-box" rows="3" placeholder="오늘 컨디션이나 느낀 점을 간단히 남겨보세요!"></textarea>
           </div>
         </div>
-        <div>
-          <label class="field-label" for="finish-review">오늘 운동 한줄평</label>
-          <textarea id="finish-review" class="input-box" rows="3" placeholder="오늘 컨디션이나 느낀 점을 간단히 남겨보세요!"></textarea>
+        <div class="modal-footer">
+          <button type="button" class="btn-green" onclick="saveActiveWorkoutLog()">운동 완료</button>
         </div>
-        <button type="button" class="btn-primary" onclick="saveActiveWorkoutLog()">운동 완료</button>
       </div>
     </div>
 
-    <!-- Calendar Date Log Add / Edit Modal -->
+    <!-- Calendar Date Log Add / Edit Modal (UPDATES #2, #3, #4) -->
     <div id="modal-date-editor" class="modal-backdrop hidden" onclick="closeModal('modal-date-editor')">
       <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="modal-head">
+        <div class="modal-header">
           <div>
             <h3 id="de-title" style="margin:0;font-size:17px;font-weight:800;">운동 기록 추가</h3>
             <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">깜빡한 운동이나 세트 기록을 자유롭게 추가·수정하세요</div>
           </div>
           <button type="button" class="modal-close" onclick="closeModal('modal-date-editor')">✕</button>
         </div>
-        <div>
-          <label class="field-label" for="de-date">운동 날짜</label>
-          <input id="de-date" class="input-box" type="date" />
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <strong style="font-size:13px;">운동 종목 및 기록</strong>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn-soft" style="height:32px;padding:0 10px;font-size:11.5px;color:var(--primary);" onclick="openAddExerciseModal('editor')">+ 목록에서 추가</button>
-              <button type="button" class="btn-soft" style="height:32px;padding:0 10px;font-size:11.5px;" onclick="toggleManualExForm()">+ 직접 입력</button>
+
+        <div class="modal-body">
+          <div>
+            <label class="field-label" for="de-date">운동 날짜</label>
+            <input id="de-date" class="input-box" type="date" />
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <strong style="font-size:13px;">운동 종목 및 기록</strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-soft" style="height:32px;padding:0 10px;font-size:11.5px;color:var(--primary);" onclick="openAddExerciseModal('editor')">+ 목록에서 추가</button>
+                <button type="button" class="btn-soft" style="height:32px;padding:0 10px;font-size:11.5px;" onclick="toggleManualExForm()">+ 직접 입력</button>
+              </div>
+            </div>
+            <div id="de-manual-form" class="hidden" style="background:var(--primary-soft);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;">
+                <input id="de-manual-name" class="input-box" style="height:38px;font-size:13px;" type="text" placeholder="운동 이름" />
+                <select id="de-manual-type" class="input-box" style="height:38px;font-size:13px;padding:0 8px;">
+                  <option value="근력">근력</option>
+                  <option value="유산소">유산소</option>
+                </select>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button type="button" class="btn-soft" style="height:32px;padding:0 12px;font-size:12px;" onclick="toggleManualExForm(false)">취소</button>
+                <button type="button" class="btn-primary" style="width:auto;min-height:32px;height:32px;padding:0 14px;font-size:12px;" onclick="addManualExToEditor()">종목 추가</button>
+              </div>
+            </div>
+            <div id="de-exercises-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="rating-icon-bar">
+              <span style="font-size:11.5px;font-weight:700;color:var(--muted);">아이콘 변경</span>
+              <div id="de-icon-shapes" class="rating-icon-chips"></div>
+            </div>
+            <div class="rating-score-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">오늘 운동 만족도</strong>
+                <span id="de-rating-score" class="badge blue">5 / 5점</span>
+              </div>
+              <div id="de-rating-buttons" class="rating-stars-row"></div>
             </div>
           </div>
-          <div id="de-manual-form" class="hidden" style="background:var(--primary-soft);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;">
-              <input id="de-manual-name" class="input-box" style="height:38px;font-size:13px;" type="text" placeholder="운동 이름" />
-              <select id="de-manual-type" class="input-box" style="height:38px;font-size:13px;padding:0 8px;">
-                <option value="근력">근력</option>
-                <option value="유산소">유산소</option>
-              </select>
-            </div>
-            <div style="display:flex;justify-content:flex-end;gap:6px;">
-              <button type="button" class="btn-soft" style="height:32px;padding:0 12px;font-size:12px;" onclick="toggleManualExForm(false)">취소</button>
-              <button type="button" class="btn-primary" style="width:auto;height:32px;padding:0 14px;font-size:12px;" onclick="addManualExToEditor()">종목 추가</button>
-            </div>
-          </div>
-          <div id="de-exercises-list" style="display:flex;flex-direction:column;gap:10px;"></div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="rating-icon-bar">
-            <span style="font-size:11.5px;font-weight:700;color:var(--muted);">아이콘 변경</span>
-            <div id="de-icon-shapes" class="rating-icon-chips"></div>
-          </div>
-          <div class="rating-score-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:13px;">오늘 운동 만족도</strong>
-              <span id="de-rating-score" class="badge blue">5 / 5점</span>
-            </div>
-            <div id="de-rating-buttons" class="rating-stars-row"></div>
+          <div>
+            <label class="field-label" for="de-review">오늘 운동 한줄평</label>
+            <textarea id="de-review" class="input-box" rows="2" placeholder="오늘 운동 소감을 남겨보세요"></textarea>
           </div>
         </div>
-        <div>
-          <label class="field-label" for="de-review">오늘 운동 한줄평</label>
-          <textarea id="de-review" class="input-box" rows="2" placeholder="오늘 운동 소감을 남겨보세요"></textarea>
+
+        <div class="modal-footer">
+          <button type="button" id="de-delete-btn" class="btn-delete-log hidden" onclick="deleteDateEditorLog()">🗑 기록 삭제</button>
+          <button type="button" class="btn-green" style="flex:1;" onclick="saveDateEditorLog()">운동 완료</button>
         </div>
-        <button type="button" class="btn-green" onclick="saveDateEditorLog()">운동 완료</button>
       </div>
     </div>
 
     <!-- Add Exercise Picker Modal -->
     <div id="modal-add-ex" class="modal-backdrop hidden" style="z-index:90;" onclick="closeModal('modal-add-ex')">
       <div class="modal-sheet" onclick="event.stopPropagation()">
-        <div class="modal-head">
+        <div class="modal-header">
           <h3 style="margin:0;font-size:17px;font-weight:800;">운동 종목 추가</h3>
           <button type="button" class="modal-close" onclick="closeModal('modal-add-ex')">✕</button>
         </div>
-        <input id="add-ex-search" class="input-box" type="search" oninput="renderAddExList()" placeholder="추가할 운동 검색" />
-        <div id="add-ex-parts" class="chip-row"></div>
-        <div id="add-ex-list" style="display:flex;flex-direction:column;gap:10px;max-height:48dvh;overflow-y:auto;"></div>
+        <div class="modal-body">
+          <input id="add-ex-search" class="input-box" type="search" oninput="renderAddExList()" placeholder="추가할 운동 검색" />
+          <div id="add-ex-parts" class="chip-row"></div>
+          <div id="add-ex-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
       </div>
     </div>
 
@@ -2015,10 +2221,10 @@
     <div id="modal-confirm" class="modal-backdrop center hidden" style="z-index:100;">
       <div class="modal-dialog">
         <h3 id="confirm-title" style="margin:0;font-size:17px;font-weight:800;">확인</h3>
-        <p id="confirm-msg" style="margin:0;font-size:13.5px;color:var(--muted);word-break:keep-all;"></p>
+        <p id="confirm-msg" style="margin:0;font-size:13.5px;color:var(--muted);white-space:pre-line;word-break:keep-all;"></p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <button type="button" class="btn-soft" onclick="resolveConfirm(false)">취소</button>
-          <button type="button" class="btn-primary" style="height:42px;background:#dc2626;box-shadow:none;" onclick="resolveConfirm(true)">확인</button>
+          <button type="button" class="btn-primary" style="min-height:42px;height:42px;background:#dc2626;box-shadow:none;" onclick="resolveConfirm(true)">확인</button>
         </div>
       </div>
     </div>
@@ -2035,7 +2241,8 @@
       MEMBER_ID: 'pt_member_id',
       CRED_KEY: 'pt_cred_key',
       SAVED_ID: 'pt_member_saved_id',
-      THEME: 'pt_member_theme'
+      THEME: 'pt_member_theme',
+      MACHINE_VIEW: 'pt_machine_view_mode'
     };
 
     var DAILY_GREETINGS = [
@@ -2050,7 +2257,6 @@
 
     var WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
-    // Part accent color helper for high-readability list
     var PART_COLORS = {
       '가슴': { bar: '#2563eb', badge: 'blue' },
       '등':   { bar: '#4f46e5', badge: 'purple' },
@@ -2067,7 +2273,6 @@
       return PART_COLORS[part] || { bar: '#2563eb', badge: 'blue' };
     }
 
-    // 11 Percentage Tiers (0, 1-15, 16-30, 31-45, 46-60, 61-75, 76-90, 91-99, 100-110, 111-125, 126+)
     var ACHIEVEMENT_TIERS = [
       {
         match: function(r) { return r <= 0; },
@@ -2209,6 +2414,7 @@
       restTimer: { remaining: 0, paused: false, interval: null },
       cardioTimers: {},
       machinePart: '전체',
+      machineViewMode: 'grid2',
       machineModal: {
         parsed: null,
         mode: 'image',
@@ -2287,6 +2493,13 @@
         if (RATING_ICONS[i].key === key) return RATING_ICONS[i].emoji;
       }
       return '⭐';
+    }
+
+    // UPDATE #2: Clean cardio summary helper
+    function formatCardioSummary(intensity, minutes) {
+      var cleanInt = String(intensity || '').trim();
+      var mins = Number(minutes) || 0;
+      return cleanInt ? ('강도: ' + cleanInt + ' · ' + mins + '분') : (mins + '분');
     }
 
     function showToast(msg, type) {
@@ -2373,6 +2586,14 @@
       return state.achMsgCache[cacheKey];
     }
 
+    function isYoutubeUrl(url) {
+      return /youtube\.com|youtu\.be/i.test(String(url || ''));
+    }
+
+    function isGifUrl(url) {
+      return /\.gif(\?.*)?$/i.test(String(url || ''));
+    }
+
     function getYouTubeEmbedUrl(url) {
       if (!url) return null;
       var str = String(url).trim();
@@ -2389,7 +2610,6 @@
       return null;
     }
 
-    // Parse all media sources for a machine/exercise guide item (backward + forward compatible)
     function parseMachineMedia(m) {
       var images = [];
       function addImg(url) {
@@ -2397,24 +2617,25 @@
         if (u && images.indexOf(u) === -1) images.push(u);
       }
 
-      // Priority for default viewer: guideImage(s) -> mediaUrl (if image) -> image
+      if (m.image) addImg(m.image);
       if (m.guideImage) addImg(m.guideImage);
       if (Array.isArray(m.guideImages)) m.guideImages.forEach(addImg);
       if (m.mediaType === 'image' && m.mediaUrl) addImg(m.mediaUrl);
-      if (m.image) addImg(m.image);
 
-      var thumb = String(m.image || m.guideImage || (m.mediaType === 'image' ? m.mediaUrl : '') || '').trim();
+      var thumb = images[0] || '';
 
       var youtubeRaw = '';
-      if (m.youtubeUrl) youtubeRaw = String(m.youtubeUrl).trim();
-      else if (m.mediaType === 'youtube' && m.mediaUrl) youtubeRaw = String(m.mediaUrl).trim();
-      else if (m.mediaUrl && /youtube\.com|youtu\.be/i.test(String(m.mediaUrl))) youtubeRaw = String(m.mediaUrl).trim();
+      if (m.mediaType === 'youtube' && m.mediaUrl) youtubeRaw = String(m.mediaUrl).trim();
+      else if (m.youtubeUrl) youtubeRaw = String(m.youtubeUrl).trim();
+      else if (m.videoUrl) youtubeRaw = String(m.videoUrl).trim();
+      else if (m.mediaUrl && isYoutubeUrl(m.mediaUrl)) youtubeRaw = String(m.mediaUrl).trim();
 
       var youtubeEmbed = getYouTubeEmbedUrl(youtubeRaw);
 
       var gifUrl = '';
-      if (m.gifUrl) gifUrl = String(m.gifUrl).trim();
-      else if (m.mediaType === 'gif' && m.mediaUrl) gifUrl = String(m.mediaUrl).trim();
+      if (m.mediaType === 'gif' && m.mediaUrl) gifUrl = String(m.mediaUrl).trim();
+      else if (m.gifUrl) gifUrl = String(m.gifUrl).trim();
+      else if (m.mediaUrl && isGifUrl(m.mediaUrl)) gifUrl = String(m.mediaUrl).trim();
 
       return {
         thumb: thumb,
@@ -2544,6 +2765,19 @@
       return res.json();
     }
 
+    async function fbDelete(path) {
+      var res = await fetch(DB_URL + path, { method: 'DELETE' });
+      if (!res.ok) {
+        var fallback = await fetch(DB_URL + path, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: 'null'
+        });
+        if (!fallback.ok) throw new Error('HTTP_' + fallback.status);
+      }
+      return true;
+    }
+
     async function handleLoginSubmit(e) {
       e.preventDefault();
       var btn = document.getElementById('login-submit-btn');
@@ -2612,7 +2846,7 @@
       var catalog = results[1] || {};
 
       if (!profile || profile.approved !== true) {
-        forceLogout('트레이너 승인 대기 중이거나 이용이 제한된 계정입니다. 재승인 시 기존 데이터로 이어서 이용할 수 있습니다.');
+        forceLogout('계정 승인이 해제되어 자동 로그아웃되었습니다.');
         return;
       }
 
@@ -2639,7 +2873,8 @@
         var catalog = results[1];
 
         if (!profile || profile.approved !== true) {
-          forceLogout('트레이너 승인 상태가 변경되어 자동 로그아웃되었습니다. 재승인 후 다시 로그인해주세요.');
+          forceLogout('계정 승인이 해제되어 자동 로그아웃되었습니다.');
+          showToast('계정 승인이 해제되어 자동 로그아웃되었습니다.', 'warn');
           return;
         }
         state.profile = profile;
@@ -2660,7 +2895,8 @@
         }
       } catch (err) {
         if (err && (err.status === 401 || err.status === 403)) {
-          forceLogout('접근 권한이 제한되어 자동 로그아웃되었습니다.');
+          forceLogout('계정 승인이 해제되어 자동 로그아웃되었습니다.');
+          showToast('계정 승인이 해제되어 자동 로그아웃되었습니다.', 'warn');
         } else if (!silent) {
           showToast('동기화 중 오류가 발생했습니다.', 'error');
         }
@@ -2755,7 +2991,7 @@
       if (!p) return;
       document.getElementById('header-avatar').innerHTML = getGenderAvatarSvg(p.gender);
       document.getElementById('header-name').textContent = (p.name || '회원') + ' 님';
-      document.getElementById('header-pt-badge').textContent = p.unlimited ? 'PT' : ('잔여 ' + (p.remaining != null ? p.remaining : 0) + '회');
+      document.getElementById('header-pt-badge').textContent = p.unlimited ? 'PT' : ('PT ' + (p.remaining != null ? p.remaining : 0) + '회');
       document.getElementById('header-greeting').textContent = DAILY_GREETINGS[new Date().getDay()] || DAILY_GREETINGS[0];
     }
 
@@ -2764,7 +3000,7 @@
       if (!p) return;
       document.getElementById('mp-name').textContent = p.name || '회원';
       document.getElementById('mp-start').textContent = p.startDate || '-';
-      document.getElementById('mp-pt').textContent = p.unlimited ? '- -' : ((p.remaining != null ? p.remaining : 0) + ' / ' + (p.total != null ? p.total : 0) + '회');
+      document.getElementById('mp-pt').textContent = p.unlimited ? '- -' : ((p.remaining != null ? p.remaining : 0) + '회 / 총 ' + (p.total != null ? p.total : 0) + '회');
 
       var goal = Number(p.weeklyGoal) || 3;
       document.getElementById('mp-goal-label').textContent = '주 ' + goal + '회';
@@ -2926,7 +3162,7 @@
 
       var html = '';
 
-      // Session History (NO "PT" prefix, NO 차감/미차감 info)
+      // Session History (NO "PT" prefix, NO 차감/미차감)
       pts.forEach(function(pt) {
         var badge = '';
         if (pt.status === 'canceled') badge = '<span class="badge red">🔴 취소</span>';
@@ -2946,12 +3182,12 @@
 
         var exHtml = toArray(log.exercises).map(function(ex) {
           if (ex.isCardio || ex.part === '유산소') {
-            return '<div class="log-ex-row" style="display:flex;justify-content:space-between;gap:8px;">' +
+            return '<div class="log-ex-row" style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
               '<strong>🏃 ' + escapeHtml(ex.name) + '</strong>' +
-              '<span style="color:var(--green);font-weight:700;flex-shrink:0;">' + escapeHtml(ex.intensity || '유산소') + ' · ' + (ex.minutes || 0) + '분</span></div>';
+              '<span style="color:var(--green);font-weight:700;flex-shrink:0;">' + escapeHtml(formatCardioSummary(ex.intensity, ex.minutes)) + '</span></div>';
           }
           var sets = toArray(ex.sets);
-          var setsTxt = sets.map(function(s) { return s.weight + 'kg×' + s.reps; }).join(', ');
+          var setsTxt = sets.map(function(s) { return s.weight + 'kg × ' + s.reps + '회'; }).join(', ');
           return '<div class="log-ex-row">' +
             '<div style="display:flex;justify-content:space-between;"><strong>💪 ' + escapeHtml(ex.name) + '</strong><span style="font-size:11px;color:var(--muted);">' + sets.length + '세트</span></div>' +
             '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + escapeHtml(setsTxt) + '</div></div>';
@@ -3012,7 +3248,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9. CALENDAR DATE LOG ADD / EDIT MODAL
+    // 9. CALENDAR DATE LOG ADD / EDIT / DELETE MODAL (UPDATES #2, #3, #4)
     // ---------------------------------------------------------
     function openDateLogEditor(logId) {
       var existing = (logId && state.profile && state.profile.workoutLogs) ? state.profile.workoutLogs[logId] : null;
@@ -3023,7 +3259,14 @@
           exercises: JSON.parse(JSON.stringify(toArray(existing.exercises))).map(function(ex) {
             var isCardio = Boolean(ex.isCardio || ex.part === '유산소');
             if (isCardio) {
-              return { exerciseId: ex.exerciseId || '', name: ex.name || '유산소', part: '유산소', isCardio: true, intensity: ex.intensity || '', minutes: Number(ex.minutes) || 20 };
+              return {
+                exerciseId: ex.exerciseId || '',
+                name: ex.name || '유산소',
+                part: '유산소',
+                isCardio: true,
+                intensity: String(ex.intensity || ''),
+                minutes: Number(ex.minutes) || 30
+              };
             }
             var sets = toArray(ex.sets);
             return {
@@ -3039,6 +3282,7 @@
           review: existing.review || ''
         };
         document.getElementById('de-title').textContent = '기록 수정 / 운동 추가';
+        document.getElementById('de-delete-btn').classList.remove('hidden');
       } else {
         state.dateEditor = {
           logId: null,
@@ -3049,6 +3293,7 @@
           review: ''
         };
         document.getElementById('de-title').textContent = '운동 기록 추가';
+        document.getElementById('de-delete-btn').classList.add('hidden');
       }
 
       document.getElementById('de-date').value = state.dateEditor.date;
@@ -3076,7 +3321,7 @@
       var isCardio = type === '유산소';
       state.dateEditor.exercises.push(
         isCardio
-          ? { exerciseId: 'custom_' + Date.now(), name: name, part: '유산소', isCardio: true, intensity: '보통', minutes: 20 }
+          ? { exerciseId: 'custom_' + Date.now(), name: name, part: '유산소', isCardio: true, intensity: '', minutes: 30 }
           : { exerciseId: 'custom_' + Date.now(), name: name, part: '기타', isCardio: false, sets: [{ weight: 20, reps: 10 }, { weight: 20, reps: 10 }, { weight: 20, reps: 10 }] }
       );
       toggleManualExForm(false);
@@ -3098,9 +3343,9 @@
               '<div><span class="badge green">유산소</span> <strong style="font-size:13.5px;">' + escapeHtml(ex.name) + '</strong></div>' +
               '<button type="button" style="color:var(--red);font-size:12px;font-weight:700;" onclick="removeEditorEx(' + exIdx + ')">삭제</button>' +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-              '<div><label class="field-label">강도</label><input class="input-box" style="height:36px;font-size:12.5px;" type="text" value="' + escapeHtml(ex.intensity || '') + '" oninput="updateEditorCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
-              '<div><label class="field-label">시간 (분)</label><input class="input-box" style="height:36px;font-size:12.5px;text-align:center;" type="number" min="1" value="' + (Number(ex.minutes) || 0) + '" oninput="updateEditorCardio(' + exIdx + ',\'minutes\',this.value)" /></div>' +
+            '<div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:8px;">' +
+              '<div><label class="field-label">강도</label><input class="input-box" style="height:38px;font-size:12.5px;" type="text" placeholder="예: 경사10/속도5, 레벨7" value="' + escapeHtml(ex.intensity || '') + '" oninput="updateEditorCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
+              '<div><label class="field-label">시간 (분)</label><input class="input-box" style="height:38px;font-size:12.5px;text-align:center;" type="number" min="1" placeholder="30" value="' + (Number(ex.minutes) || '') + '" oninput="updateEditorCardio(' + exIdx + ',\'minutes\',this.value)" /></div>' +
             '</div></div>';
         }
 
@@ -3147,6 +3392,34 @@
       renderDateEditorExercises();
     }
 
+    // UPDATE #3: Delete existing workout log
+    async function deleteDateEditorLog() {
+      var logId = state.dateEditor.logId;
+      if (!logId) return;
+      var ok = await showConfirm(
+        '운동 기록 삭제',
+        '이 개인 운동 기록을 완전히 삭제할까요?\n삭제된 기록은 트레이너 앱 달력에서도 함께 사라집니다.'
+      );
+      if (!ok) return;
+
+      try {
+        await fbDelete('/memberProfiles/' + state.memberId + '/workoutLogs/' + logId + '.json');
+      } catch (err) {
+        console.error(err);
+        showToast('기록 삭제에 실패했습니다. 네트워크를 확인해주세요.', 'error');
+        return;
+      }
+
+      if (state.profile && state.profile.workoutLogs) {
+        delete state.profile.workoutLogs[logId];
+      }
+
+      closeModal('modal-date-editor');
+      renderCalendarAndHome();
+      renderGrowthTab();
+      showToast('운동 기록이 삭제되었습니다.', 'success');
+    }
+
     async function saveDateEditorLog() {
       var dateStr = document.getElementById('de-date').value || state.selectedDate || getTodayStr();
       var review = document.getElementById('de-review').value.trim();
@@ -3167,7 +3440,7 @@
             name: ex.name,
             part: '유산소',
             isCardio: true,
-            intensity: ex.intensity || '유산소',
+            intensity: String(ex.intensity || '').trim(),
             minutes: Math.max(1, Number(ex.minutes) || 1)
           };
         }
@@ -3191,7 +3464,6 @@
       };
 
       try {
-        // PATCH preserves trainerComment, trainerEmoji, feedbackUpdatedAt on edit
         if (isEdit) {
           await fbPatch('/memberProfiles/' + state.memberId + '/workoutLogs/' + logId + '.json', payload);
         } else {
@@ -3216,7 +3488,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. TAB 2: WORKOUT RUNNER & HIGH-READABILITY DIRECT PICK
+    // 10. TAB 2: WORKOUT RUNNER
     // ---------------------------------------------------------
     function renderWorkoutTab() {
       var hasActive = Boolean(state.activeWorkout);
@@ -3254,7 +3526,7 @@
         var isCardio = Boolean(it.isCardio || it.part === '유산소');
         return '<div class="log-ex-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
           '<div><span class="badge ' + (isCardio ? 'green' : 'blue') + '">' + escapeHtml(it.part || '운동') + '</span> <strong>' + escapeHtml(it.name) + '</strong></div>' +
-          '<span style="font-size:12px;color:var(--muted);flex-shrink:0;">' + (isCardio ? (escapeHtml(it.intensity || '') + ' ' + (it.minutes || 20) + '분') : ((it.sets || 3) + '세트 × ' + (it.reps || 10) + '회')) + '</span></div>';
+          '<span style="font-size:12px;color:var(--muted);flex-shrink:0;">' + (isCardio ? escapeHtml(formatCardioSummary(it.intensity, it.minutes || 30)) : ((it.sets || 3) + '세트 × ' + (it.reps || 10) + '회')) + '</span></div>';
       }).join('');
 
       box.innerHTML = (cr.comment ? '<div class="trainer-fb"><span style="font-size:22px;">💬</span><div><div style="font-size:11px;font-weight:800;color:var(--indigo);">트레이너 코멘트</div><div style="font-size:13px;margin-top:3px;word-break:keep-all;">' + escapeHtml(cr.comment) + '</div></div></div>' : '') +
@@ -3282,7 +3554,7 @@
         var items = toArray(rt.items);
         var tags = items.map(function(it) {
           var isCardio = Boolean(it.isCardio || it.part === '유산소');
-          return '<span class="badge gray">' + escapeHtml(it.name) + ' (' + (isCardio ? ((it.minutes || 20) + '분') : ((it.sets || 3) + '×' + (it.reps || 10))) + ')</span>';
+          return '<span class="badge gray">' + escapeHtml(it.name) + ' (' + (isCardio ? ((it.minutes || 30) + '분') : ((it.sets || 3) + '×' + (it.reps || 10))) + ')</span>';
         }).join(' ');
         return '<div class="card" style="display:flex;flex-direction:column;gap:10px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:15px;">' + escapeHtml(rt.title || '추천 루틴') + '</strong><span style="font-size:12px;color:var(--muted);">' + items.length + '종목</span></div>' +
@@ -3297,7 +3569,6 @@
       startWorkoutFromItems(rt.title || '추천 루틴', toArray(rt.items));
     }
 
-    // UPGRADE #2: High-readability exercise card list
     function renderPickExercises() {
       var allEx = state.catalog.exercises || [];
       var parts = ['전체'].concat(Array.from(new Set(allEx.map(function(e) { return e.part; }).filter(Boolean))));
@@ -3343,12 +3614,14 @@
       else state.pickedIds.add(id);
       renderPickExercises();
     }
+
+    // UPDATE #2: NEVER assign e.memo to cardio intensity!
     function startPickedWorkout() {
       var selected = (state.catalog.exercises || []).filter(function(e) { return state.pickedIds.has(e.id); });
       if (!selected.length) return;
       var items = selected.map(function(e) {
         return e.part === '유산소'
-          ? { exerciseId: e.id, name: e.name, part: '유산소', isCardio: true, intensity: e.memo || '보통', minutes: 20 }
+          ? { exerciseId: e.id, name: e.name, part: '유산소', isCardio: true, intensity: '', minutes: 30 }
           : { exerciseId: e.id, name: e.name, part: e.part || '기타', isCardio: false, sets: 3, reps: 10 };
       });
       state.pickedIds.clear();
@@ -3369,16 +3642,17 @@
       return 20;
     }
 
+    // UPDATE #2: NEVER fallback to item.memo for cardio intensity!
     function createActiveExerciseObj(item) {
       var isCardio = Boolean(item.isCardio || item.part === '유산소');
       if (isCardio) {
-        var mins = Math.max(1, Number(item.minutes) || 20);
+        var mins = Math.max(1, Number(item.minutes) || 30);
         return {
           exerciseId: item.exerciseId || item.id || '',
           name: item.name,
           part: '유산소',
           isCardio: true,
-          intensity: item.intensity || item.memo || '보통',
+          intensity: String(item.intensity || ''),
           minutes: mins,
           done: false,
           timerMode: 'countdown',
@@ -3444,8 +3718,8 @@
               '<div><span class="badge green">유산소</span> <strong style="font-size:15px;">' + escapeHtml(ex.name) + '</strong></div>' +
               '<button type="button" style="color:var(--muted);font-weight:800;" onclick="removeActiveExercise(' + exIdx + ')">✕</button>' +
             '</div>' +
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-              '<div><label class="field-label">강도</label><input class="input-box" style="height:38px;font-size:13px;" type="text" value="' + escapeHtml(ex.intensity) + '" oninput="updateActiveCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
+            '<div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:8px;">' +
+              '<div><label class="field-label">강도</label><input class="input-box" style="height:38px;font-size:13px;" type="text" placeholder="예: 경사10/속도5, 레벨7" value="' + escapeHtml(ex.intensity) + '" oninput="updateActiveCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
               '<div><label class="field-label">목표 시간 (분)</label><input class="input-box" style="height:38px;font-size:13px;text-align:center;font-weight:800;" type="number" min="1" value="' + ex.minutes + '" onchange="updateActiveCardio(' + exIdx + ',\'minutes\',this.value)" /></div>' +
             '</div>' +
             '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;">' +
@@ -3457,7 +3731,7 @@
                 '<strong id="cardio-display-' + exIdx + '" style="font-size:22px;font-variant-numeric:tabular-nums;">' + formatMMSS(ex.seconds) + '</strong>' +
               '</div>' +
               '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">' +
-                '<button type="button" class="btn-primary" style="height:36px;font-size:12px;' + (ex.running ? 'background:#d97706;' : '') + '" onclick="toggleCardioTimer(' + exIdx + ')">' + (ex.running ? '일시정지' : '타이머 시작') + '</button>' +
+                '<button type="button" class="btn-primary" style="min-height:36px;height:36px;font-size:12px;' + (ex.running ? 'background:#d97706;' : '') + '" onclick="toggleCardioTimer(' + exIdx + ')">' + (ex.running ? '일시정지' : '타이머 시작') + '</button>' +
                 '<button type="button" class="btn-soft" style="height:36px;font-size:12px;" onclick="resetCardioTimer(' + exIdx + ')">초기화</button>' +
                 '<button type="button" class="btn-soft" style="height:36px;font-size:12px;' + (ex.done ? 'background:var(--green);color:#fff;border:none;' : 'color:var(--green);') + '" onclick="toggleCardioDone(' + exIdx + ')">' + (ex.done ? '✓ 완료됨' : '완료 체크') + '</button>' +
               '</div></div></div>';
@@ -3707,6 +3981,7 @@
 
     function setAddExPart(pt) { state.addExPart = pt; renderAddExList(); }
 
+    // UPDATE #2: NEVER assign found.memo to cardio intensity!
     function selectAddExercise(exId) {
       var found = (state.catalog.exercises || []).find(function(e) { return e.id === exId; });
       if (!found) return;
@@ -3715,12 +3990,21 @@
         var lastW = findLastWeightForExercise(found.name);
         state.dateEditor.exercises.push(
           isCardio
-            ? { exerciseId: found.id, name: found.name, part: '유산소', isCardio: true, intensity: found.memo || '보통', minutes: 20 }
+            ? { exerciseId: found.id, name: found.name, part: '유산소', isCardio: true, intensity: '', minutes: 30 }
             : { exerciseId: found.id, name: found.name, part: found.part || '기타', isCardio: false, sets: [{ weight: lastW, reps: 10 }, { weight: lastW, reps: 10 }, { weight: lastW, reps: 10 }] }
         );
         renderDateEditorExercises();
       } else if (state.activeWorkout) {
-        state.activeWorkout.exercises.push(createActiveExerciseObj(found));
+        state.activeWorkout.exercises.push(createActiveExerciseObj({
+          exerciseId: found.id,
+          name: found.name,
+          part: found.part || '기타',
+          isCardio: found.part === '유산소',
+          intensity: '',
+          minutes: 30,
+          sets: 3,
+          reps: 10
+        }));
         renderActiveWorkout();
       }
       closeModal('modal-add-ex');
@@ -3769,7 +4053,7 @@
             name: ex.name,
             part: '유산소',
             isCardio: true,
-            intensity: ex.intensity || '유산소',
+            intensity: String(ex.intensity || '').trim(),
             minutes: Math.max(1, Number(ex.minutes) || 1)
           };
         }
@@ -3819,12 +4103,24 @@
     }
 
     // ---------------------------------------------------------
-    // 11. TAB 3: 운동 찾기 (UPGRADES #1, #3, #4)
+    // 11. TAB 3: 운동 찾기 (UPDATE #1: 3-MODE VIEW SWITCHER)
     // ---------------------------------------------------------
+    function setMachineViewMode(mode) {
+      if (mode !== 'grid2' && mode !== 'large1' && mode !== 'list') mode = 'grid2';
+      state.machineViewMode = mode;
+      safeSet(STORAGE_KEYS.MACHINE_VIEW, mode, false);
+      renderMachines();
+    }
+
     function renderMachines() {
       var machines = state.catalog.machines || [];
       var parts = ['전체'].concat(Array.from(new Set(machines.map(function(m) { return m.part; }).filter(Boolean))));
       var q = (document.getElementById('machine-search').value || '').trim().toLowerCase();
+
+      // Update view switcher active state
+      document.querySelectorAll('.view-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.vmode === state.machineViewMode);
+      });
 
       document.getElementById('machine-parts').innerHTML = parts.map(function(pt) {
         return '<button type="button" class="chip ' + (state.machinePart === pt ? 'active' : '') + '" onclick="setMachinePart(\'' + escapeHtml(pt) + '\')">' + escapeHtml(pt) + '</button>';
@@ -3841,31 +4137,88 @@
 
       var container = document.getElementById('machine-list');
       if (!filtered.length) {
+        container.className = '';
         container.innerHTML = '<div class="empty-box">일치하는 운동 가이드가 없습니다.</div>';
         return;
       }
 
+      var mode = state.machineViewMode;
+
+      // Mode 1: 2열 (grid2)
+      if (mode === 'grid2') {
+        container.className = 'machine-list-grid2';
+        container.innerHTML = filtered.map(function(m) {
+          var media = parseMachineMedia(m);
+          var ps = getPartStyle(m.part);
+          var imgTag = media.thumb
+            ? '<img src="' + escapeHtml(media.thumb) + '" alt="' + escapeHtml(m.name) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" /><div style="display:none;flex-direction:column;align-items:center;gap:4px;color:var(--muted);"><span style="font-size:26px;">🏋️</span><span style="font-size:11px;font-weight:700;">이미지 없음</span></div>'
+            : '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);"><span style="font-size:26px;">🏋️</span><span style="font-size:11px;font-weight:700;">이미지 없음</span></div>';
+
+          var pills = '';
+          if (media.images.length) pills += '<span class="badge xs gray">사진</span>';
+          if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge xs red">영상</span>';
+          if (media.gifUrl) pills += '<span class="badge xs green">움짤</span>';
+
+          return '<button type="button" class="guide-card-grid2" onclick="openMachineModal(\'' + escapeHtml(m.id) + '\')">' +
+            '<div class="guide-thumb-grid2">' + imgTag + '</div>' +
+            '<div class="guide-body-grid2">' +
+              '<span class="badge xs ' + ps.badge + '" style="align-self:flex-start;">' + escapeHtml(m.part || '운동') + '</span>' +
+              '<h3 class="guide-name-grid2">' + escapeHtml(m.name) + '</h3>' +
+              (pills ? '<div class="guide-media-pills" style="margin-top:auto;">' + pills + '</div>' : '') +
+            '</div>' +
+          '</button>';
+        }).join('');
+        return;
+      }
+
+      // Mode 2: 대형 1열 (large1)
+      if (mode === 'large1') {
+        container.className = 'machine-list-large1';
+        container.innerHTML = filtered.map(function(m) {
+          var media = parseMachineMedia(m);
+          var ps = getPartStyle(m.part);
+          var imgTag = media.thumb
+            ? '<img src="' + escapeHtml(media.thumb) + '" alt="' + escapeHtml(m.name) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" /><div style="display:none;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">이미지 없음</span></div>'
+            : '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">등록된 이미지 없음</span></div>';
+
+          var pills = '';
+          if (media.images.length) pills += '<span class="badge gray">🖼️ 사진</span>';
+          if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge red">▶️ 영상</span>';
+          if (media.gifUrl) pills += '<span class="badge green">🎞️ 움짤</span>';
+
+          return '<button type="button" class="guide-card-large1" onclick="openMachineModal(\'' + escapeHtml(m.id) + '\')">' +
+            '<div class="guide-thumb-large1">' + imgTag + '</div>' +
+            '<div class="guide-body-large1">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<span class="badge ' + ps.badge + '">' + escapeHtml(m.part || '운동') + '</span>' +
+                '<div class="guide-media-pills">' + pills + '</div>' +
+              '</div>' +
+              '<h3 class="guide-name-large1">' + escapeHtml(m.name) + '</h3>' +
+              (m.desc ? '<p class="guide-desc-preview">' + escapeHtml(m.desc) + '</p>' : '') +
+            '</div>' +
+          '</button>';
+        }).join('');
+        return;
+      }
+
+      // Mode 3: 목록 (썸네일 없는 가로로 긴 1열)
+      container.className = 'machine-list-compact';
       container.innerHTML = filtered.map(function(m) {
         var media = parseMachineMedia(m);
         var ps = getPartStyle(m.part);
-        var imgTag = media.thumb
-          ? '<img src="' + escapeHtml(media.thumb) + '" alt="' + escapeHtml(m.name) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';" /><div style="display:none;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">이미지 없음</span></div>'
-          : '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">등록된 이미지 없음</span></div>';
-
         var pills = '';
-        if (media.images.length) pills += '<span class="badge gray">🖼️ 이미지</span>';
-        if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge red">▶️ 영상</span>';
-        if (media.gifUrl) pills += '<span class="badge green">🎞️ 움짤</span>';
+        if (media.images.length) pills += '<span class="badge xs gray">사진</span>';
+        if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge xs red">영상</span>';
+        if (media.gifUrl) pills += '<span class="badge xs green">움짤</span>';
 
-        return '<button type="button" class="guide-card" onclick="openMachineModal(\'' + escapeHtml(m.id) + '\')">' +
-          '<div class="guide-thumb-frame">' + imgTag + '</div>' +
-          '<div class="guide-card-body">' +
-            '<div class="guide-card-meta">' +
-              '<span class="badge ' + ps.badge + '">' + escapeHtml(m.part || '운동') + '</span>' +
-              '<div class="guide-media-pills">' + pills + '</div>' +
-            '</div>' +
-            '<h3 class="guide-card-name">' + escapeHtml(m.name) + '</h3>' +
-            (m.desc ? '<p class="guide-card-desc">' + escapeHtml(m.desc) + '</p>' : '') +
+        return '<button type="button" class="guide-card-list" style="--accent-color:' + ps.bar + ';" onclick="openMachineModal(\'' + escapeHtml(m.id) + '\')">' +
+          '<div class="guide-list-left">' +
+            '<span class="badge ' + ps.badge + '">' + escapeHtml(m.part || '운동') + '</span>' +
+            '<span class="guide-name-list">' + escapeHtml(m.name) + '</span>' +
+          '</div>' +
+          '<div class="guide-list-right">' +
+            pills +
+            '<span style="color:var(--muted);font-size:16px;font-weight:700;margin-left:2px;">›</span>' +
           '</div>' +
         '</button>';
       }).join('');
@@ -3934,7 +4287,6 @@
       btnVid.className = 'media-ctrl-btn' + (hasVid ? ' video-ready' : '') + (mode === 'video' ? ' active' : '');
       btnGif.className = 'media-ctrl-btn' + (hasGif ? ' gif-ready' : '') + (mode === 'gif' ? ' active' : '');
 
-      // Clear stage first so previous iframe/GIF stops network usage immediately
       stage.innerHTML = '';
       dotsEl.classList.add('hidden');
       dotsEl.innerHTML = '';
@@ -3953,7 +4305,6 @@
         return;
       }
 
-      // Default: Image view (Data Saver)
       if (hasImg) {
         var idx = Math.min(state.machineModal.imgIdx, p.images.length - 1);
         stage.innerHTML = '<img src="' + escapeHtml(p.images[idx]) + '" alt="운동 가이드 이미지" />';
@@ -3970,7 +4321,6 @@
     }
 
     function closeMachineModal() {
-      // Immediately clear iframe / GIF to stop playback & data usage
       document.getElementById('md-viewer-stage').innerHTML = '';
       document.getElementById('md-image-dots').innerHTML = '';
       state.machineModal.parsed = null;
@@ -3994,7 +4344,7 @@
           var isCardio = Boolean(ex.isCardio || ex.part === '유산소');
           if (!exMap[key]) exMap[key] = { name: key, isCardio: isCardio, records: [] };
           if (isCardio) {
-            exMap[key].records.push({ date: log.date, minutes: Number(ex.minutes) || 0, intensity: ex.intensity || '' });
+            exMap[key].records.push({ date: log.date, minutes: Number(ex.minutes) || 0, intensity: String(ex.intensity || '') });
           } else {
             var maxW = 0, vol = 0;
             var sets = toArray(ex.sets);
@@ -4050,7 +4400,7 @@
         if (selected.isCardio) {
           return '<div style="background:var(--card-sub);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;font-size:12.5px;">' +
             '<span style="color:var(--muted);font-weight:700;">' + escapeHtml(r.date) + '</span>' +
-            '<strong style="color:var(--green);">' + escapeHtml(r.intensity || '유산소') + ' · ' + r.minutes + '분</strong></div>';
+            '<strong style="color:var(--green);">' + escapeHtml(formatCardioSummary(r.intensity, r.minutes)) + '</strong></div>';
         }
         var setsTxt = r.sets.map(function(s) { return s.weight + '×' + s.reps; }).join(', ');
         return '<div style="background:var(--card-sub);border-radius:12px;padding:10px 12px;font-size:12.5px;">' +
@@ -4100,6 +4450,11 @@
     async function initApp() {
       initTheme();
 
+      var savedView = safeGet(STORAGE_KEYS.MACHINE_VIEW, false);
+      if (savedView === 'grid2' || savedView === 'large1' || savedView === 'list') {
+        state.machineViewMode = savedView;
+      }
+
       var savedId = safeGet(STORAGE_KEYS.SAVED_ID, false);
       if (savedId) {
         var idEl = document.getElementById('login-id');
@@ -4137,7 +4492,7 @@
       try {
         if (
           'serviceWorker' in navigator &&
-          (location.protocol === 'https:' || location.protocol === 'http:') &&
+          location.protocol.indexOf('http') === 0 &&
           location.hostname.indexOf('googleusercontent') === -1
         ) {
           navigator.serviceWorker.register('./sw.js').catch(function() {});
