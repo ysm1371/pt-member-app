@@ -1485,6 +1485,29 @@
       background: var(--green-soft);
     }
 
+    .media-ctrl-btn .tab-none {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.75;
+    }
+
+    .yt-ext-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      color: var(--red);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
     .data-saver-caption {
       text-align: center;
       font-size: 11.5px;
@@ -2333,15 +2356,15 @@
         <div class="modal-body">
           <div>
             <div id="md-viewer-stage" class="viewer-stage"></div>
-            <div id="md-image-dots" class="viewer-dots hidden"></div>
+            <div id="md-yt-ext-wrap" class="hidden"></div>
           </div>
 
-          <div class="media-controls-grid">
-            <button type="button" id="md-btn-image" class="media-ctrl-btn" onclick="switchMachineMediaMode('image')">🖼️ 이미지</button>
-            <button type="button" id="md-btn-video" class="media-ctrl-btn" onclick="switchMachineMediaMode('video')">▶️ 영상 보기</button>
-            <button type="button" id="md-btn-gif" class="media-ctrl-btn" onclick="switchMachineMediaMode('gif')">🎞️ 움짤 보기</button>
+          <div class="media-controls-grid" role="tablist" aria-label="기구 미디어 탭">
+            <button type="button" id="md-btn-image" class="media-ctrl-btn" role="tab" onclick="switchMachineMediaMode('image')">🖼️ 이미지</button>
+            <button type="button" id="md-btn-youtube" class="media-ctrl-btn" role="tab" onclick="switchMachineMediaMode('youtube')">▶️ 영상</button>
+            <button type="button" id="md-btn-gif" class="media-ctrl-btn" role="tab" onclick="switchMachineMediaMode('gif')">🎞️ GIF</button>
           </div>
-          <div class="data-saver-caption">데이터 절약: 영상·움짤은 버튼을 누를 때만 불러옵니다.</div>
+          <div class="data-saver-caption">데이터 절약: 영상·GIF는 해당 탭을 누를 때만 불러옵니다.</div>
 
           <div class="guide-desc-card">
             <div class="guide-desc-head">📋 기구 설정 및 운동 방법</div>
@@ -2960,6 +2983,7 @@
       var patterns = [
         /(?:youtube\.com\/watch\?v=)([A-Za-z0-9_-]{11})/,
         /(?:youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+        /(?:youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
         /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
         /(?:youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/
       ];
@@ -2971,33 +2995,17 @@
     }
 
     function parseMachineMedia(m) {
-      var images = [];
-      function addImg(url) {
-        var u = String(url || '').trim();
-        if (u && images.indexOf(u) === -1) images.push(u);
-      }
-      if (m.image) addImg(m.image);
-      if (m.guideImage) addImg(m.guideImage);
-      if (Array.isArray(m.guideImages)) m.guideImages.forEach(addImg);
-      if (m.mediaType === 'image' && m.mediaUrl) addImg(m.mediaUrl);
-
-      var youtubeRaw = '';
-      if (m.mediaType === 'youtube' && m.mediaUrl) youtubeRaw = String(m.mediaUrl).trim();
-      else if (m.youtubeUrl) youtubeRaw = String(m.youtubeUrl).trim();
-      else if (m.videoUrl) youtubeRaw = String(m.videoUrl).trim();
-      else if (m.mediaUrl && isYoutubeUrl(m.mediaUrl)) youtubeRaw = String(m.mediaUrl).trim();
-
-      var gifUrl = '';
-      if (m.mediaType === 'gif' && m.mediaUrl) gifUrl = String(m.mediaUrl).trim();
-      else if (m.gifUrl) gifUrl = String(m.gifUrl).trim();
-      else if (m.mediaUrl && isGifUrl(m.mediaUrl)) gifUrl = String(m.mediaUrl).trim();
+      var thumb = String(m.image || m.guideImage || '').trim();
+      var imgSrc = String(m.guideImage || m.image || '').trim();
+      var ytSrc = String(m.youtubeUrl || (m.mediaType === 'youtube' ? m.mediaUrl : '') || '').trim();
+      var gifSrc = String(m.gifUrl || (m.mediaType === 'gif' ? m.mediaUrl : '') || '').trim();
 
       return {
-        thumb: images[0] || '',
-        images: images,
-        youtubeRaw: youtubeRaw,
-        youtubeEmbed: getYouTubeEmbedUrl(youtubeRaw),
-        gifUrl: gifUrl
+        thumb: thumb,
+        imgSrc: imgSrc,
+        ytSrc: ytSrc,
+        youtubeEmbed: getYouTubeEmbedUrl(ytSrc),
+        gifSrc: gifSrc
       };
     }
 
@@ -4662,9 +4670,9 @@
             : '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);"><span style="font-size:26px;">🏋️</span><span style="font-size:11px;font-weight:700;">이미지 없음</span></div>';
 
           var pills = '';
-          if (media.images.length) pills += '<span class="badge xs gray">사진</span>';
-          if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge xs red">영상</span>';
-          if (media.gifUrl) pills += '<span class="badge xs green">움짤</span>';
+          if (media.imgSrc) pills += '<span class="badge xs gray">이미지</span>';
+          if (media.ytSrc) pills += '<span class="badge xs red">영상</span>';
+          if (media.gifSrc) pills += '<span class="badge xs green">GIF</span>';
 
           return '<button type="button" class="guide-card-grid2" data-mid="' + esc(m.id) + '" onclick="openMachineModal(this.dataset.mid)">' +
             '<div class="guide-thumb-grid2">' + imgTag + '</div>' +
@@ -4688,9 +4696,9 @@
             : '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);"><span style="font-size:34px;">🏋️</span><span style="font-size:12px;font-weight:700;">등록된 이미지 없음</span></div>';
 
           var pills = '';
-          if (media.images.length) pills += '<span class="badge gray">🖼️ 사진</span>';
-          if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge red">▶️ 영상</span>';
-          if (media.gifUrl) pills += '<span class="badge green">🎞️ 움짤</span>';
+          if (media.imgSrc) pills += '<span class="badge gray">🖼️ 이미지</span>';
+          if (media.ytSrc) pills += '<span class="badge red">▶️ 영상</span>';
+          if (media.gifSrc) pills += '<span class="badge green">🎞️ GIF</span>';
 
           return '<button type="button" class="guide-card-large1" data-mid="' + esc(m.id) + '" onclick="openMachineModal(this.dataset.mid)">' +
             '<div class="guide-thumb-large1">' + imgTag + '</div>' +
@@ -4712,9 +4720,9 @@
         var media = parseMachineMedia(m);
         var ps = getPartStyle(m.part);
         var pills = '';
-        if (media.images.length) pills += '<span class="badge xs gray">사진</span>';
-        if (media.youtubeEmbed || media.youtubeRaw) pills += '<span class="badge xs red">영상</span>';
-        if (media.gifUrl) pills += '<span class="badge xs green">움짤</span>';
+        if (media.imgSrc) pills += '<span class="badge xs gray">이미지</span>';
+        if (media.ytSrc) pills += '<span class="badge xs red">영상</span>';
+        if (media.gifSrc) pills += '<span class="badge xs green">GIF</span>';
 
         return '<button type="button" class="guide-card-list" style="--accent-color:' + ps.bar + ';" data-mid="' + esc(m.id) + '" onclick="openMachineModal(this.dataset.mid)">' +
           '<div class="guide-list-left">' +
@@ -4744,7 +4752,8 @@
       document.getElementById('md-name').textContent = m.name || '';
       document.getElementById('md-desc').textContent = m.desc || '등록된 기구 설정 및 운동 방법이 없습니다.';
 
-      state.machineModal = { parsed: parsed, mode: 'image', imgIdx: 0 };
+      var defaultMode = parsed.imgSrc ? 'image' : (parsed.ytSrc ? 'youtube' : (parsed.gifSrc ? 'gif' : 'image'));
+      state.machineModal = { parsed: parsed, mode: defaultMode, imgIdx: 0 };
       renderMachineMediaViewer();
       openModal('modal-machine');
     }
@@ -4752,16 +4761,10 @@
     function switchMachineMediaMode(mode) {
       var p = state.machineModal.parsed;
       if (!p) return;
-      if (mode === 'image' && !p.images.length) return;
-      if (mode === 'video' && !p.youtubeEmbed && !p.youtubeRaw) return;
-      if (mode === 'gif' && !p.gifUrl) return;
+      if (mode === 'image' && !p.imgSrc) return;
+      if (mode === 'youtube' && !p.ytSrc) return;
+      if (mode === 'gif' && !p.gifSrc) return;
       state.machineModal.mode = mode;
-      renderMachineMediaViewer();
-    }
-
-    function selectMachineImageIdx(idx) {
-      state.machineModal.imgIdx = idx;
-      state.machineModal.mode = 'image';
       renderMachineMediaViewer();
     }
 
@@ -4769,60 +4772,63 @@
       var p = state.machineModal.parsed;
       var mode = state.machineModal.mode;
       var stage = document.getElementById('md-viewer-stage');
-      var dotsEl = document.getElementById('md-image-dots');
+      var ytExtWrap = document.getElementById('md-yt-ext-wrap');
 
       var btnImg = document.getElementById('md-btn-image');
-      var btnVid = document.getElementById('md-btn-video');
+      var btnYt = document.getElementById('md-btn-youtube');
       var btnGif = document.getElementById('md-btn-gif');
 
-      var hasImg = p && p.images.length > 0;
-      var hasVid = p && Boolean(p.youtubeEmbed || p.youtubeRaw);
-      var hasGif = p && Boolean(p.gifUrl);
+      var hasImg = Boolean(p && p.imgSrc);
+      var hasYt = Boolean(p && p.ytSrc);
+      var hasGif = Boolean(p && p.gifSrc);
 
       btnImg.disabled = !hasImg;
-      btnVid.disabled = !hasVid;
+      btnYt.disabled = !hasYt;
       btnGif.disabled = !hasGif;
 
+      btnImg.innerHTML = hasImg ? '🖼️ 이미지' : '🖼️ 이미지 <span class="tab-none">없음</span>';
+      btnYt.innerHTML = hasYt ? '▶️ 영상' : '▶️ 영상 <span class="tab-none">없음</span>';
+      btnGif.innerHTML = hasGif ? '🎞️ GIF' : '🎞️ GIF <span class="tab-none">없음</span>';
+
       btnImg.className = 'media-ctrl-btn' + (mode === 'image' && hasImg ? ' active' : '');
-      btnVid.className = 'media-ctrl-btn' + (hasVid ? ' video-ready' : '') + (mode === 'video' ? ' active' : '');
-      btnGif.className = 'media-ctrl-btn' + (hasGif ? ' gif-ready' : '') + (mode === 'gif' ? ' active' : '');
+      btnYt.className = 'media-ctrl-btn' + (hasYt ? ' video-ready' : '') + (mode === 'youtube' && hasYt ? ' active' : '');
+      btnGif.className = 'media-ctrl-btn' + (hasGif ? ' gif-ready' : '') + (mode === 'gif' && hasGif ? ' active' : '');
 
+      // Immediately destroy previous iframe/GIF DOM before rendering new tab
       stage.innerHTML = '';
-      dotsEl.classList.add('hidden');
-      dotsEl.innerHTML = '';
+      ytExtWrap.innerHTML = '';
+      ytExtWrap.classList.add('hidden');
 
-      if (mode === 'video' && hasVid) {
+      if (mode === 'youtube' && hasYt) {
         if (p.youtubeEmbed) {
-          stage.innerHTML = '<div class="video-wrap"><iframe src="' + p.youtubeEmbed + '" title="운동 가이드 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+          stage.innerHTML = '<div class="video-wrap"><iframe src="' + p.youtubeEmbed + '" title="운동 가이드 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+          ytExtWrap.innerHTML = '<a href="' + esc(p.ytSrc) + '" target="_blank" rel="noopener noreferrer" class="yt-ext-link">▶️ YouTube 앱에서 열기 ↗</a>';
+          ytExtWrap.classList.remove('hidden');
         } else {
-          stage.innerHTML = '<a href="' + esc(p.youtubeRaw) + '" target="_blank" rel="noopener" style="padding:20px;color:var(--primary);font-weight:800;text-decoration:none;">▶️ 유튜브에서 영상 보기</a>';
+          stage.innerHTML = '<a href="' + esc(p.ytSrc) + '" target="_blank" rel="noopener noreferrer" style="padding:20px;color:var(--primary);font-weight:800;text-decoration:none;">▶️ YouTube 앱에서 영상 보기 ↗</a>';
         }
         return;
       }
 
       if (mode === 'gif' && hasGif) {
-        stage.innerHTML = '<img src="' + esc(p.gifUrl) + '" alt="운동 가이드 움짤" />';
+        stage.innerHTML = '<img src="' + esc(p.gifSrc) + '" alt="운동 가이드 GIF" />';
         return;
       }
 
       if (hasImg) {
-        var idx = Math.min(state.machineModal.imgIdx, p.images.length - 1);
-        stage.innerHTML = '<img src="' + esc(p.images[idx]) + '" alt="운동 가이드 이미지" />';
-        if (p.images.length > 1) {
-          dotsEl.classList.remove('hidden');
-          dotsEl.innerHTML = p.images.map(function(_, i) {
-            return '<button type="button" class="viewer-dot-btn ' + (i === idx ? 'active' : '') + '" onclick="selectMachineImageIdx(' + i + ')">이미지 ' + (i + 1) + '</button>';
-          }).join('');
-        }
+        stage.innerHTML = '<img src="' + esc(p.imgSrc) + '" alt="운동 가이드 이미지" />';
       } else {
-        stage.innerHTML = '<div style="padding:28px 16px;text-align:center;color:var(--muted);"><div style="font-size:32px;margin-bottom:6px;">🖼️</div><div style="font-size:13px;font-weight:700;">등록된 이미지가 없습니다</div>' +
-          ((hasVid || hasGif) ? '<div style="font-size:11.5px;margin-top:4px;">아래 버튼을 눌러 영상이나 움짤을 확인해 보세요.</div>' : '') + '</div>';
+        stage.innerHTML = '<div style="padding:28px 16px;text-align:center;color:var(--muted);"><div style="font-size:32px;margin-bottom:6px;">🖼️</div><div style="font-size:13px;font-weight:700;">등록된 미디어가 없습니다</div></div>';
       }
     }
 
     function closeMachineModal() {
       document.getElementById('md-viewer-stage').innerHTML = '';
-      document.getElementById('md-image-dots').innerHTML = '';
+      var ytExtWrap = document.getElementById('md-yt-ext-wrap');
+      if (ytExtWrap) {
+        ytExtWrap.innerHTML = '';
+        ytExtWrap.classList.add('hidden');
+      }
       state.machineModal.parsed = null;
       closeModal('modal-machine');
     }
