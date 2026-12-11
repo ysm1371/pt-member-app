@@ -9,7 +9,8 @@ var STORAGE_KEYS = {
   CRED_KEY: 'pt_cred_key',
   SAVED_ID: 'pt_member_saved_id',
   THEME: 'pt_member_theme',
-  MACHINE_VIEW: 'pt_machine_view_mode'
+  MACHINE_VIEW: 'pt_machine_view_mode',
+  MY_ROUTINE_COMPACT: 'pt_my_routine_compact'
 };
 
 var DAILY_GREETINGS = [
@@ -260,7 +261,8 @@ var state = {
   machineSelectMode: false,
   machineSelectedOrder: [],
   machineModal: { noteKey: null, parsed: null, mode: 'image', imgIdx: 0, editingNote: false },
-  routinePreview: { source: 'common', routineIdx: -1, myRoutineId: null, title: '', originalTitle: '', originalItems: [], items: [] },
+  routinePreview: { source: 'common', routineIdx: -1, myRoutineId: null, editMode: false, title: '', originalTitle: '', originalItems: [], items: [] },
+  myRoutineCompact: true,
   myRoutineBuilder: { part: '전체', selectedIds: [] },
   saveMyRoutineDraft: { source: null, title: '', items: [] },
   finishRoutineSaved: false,
@@ -473,6 +475,7 @@ function resolveExercisePart(ex) {
 
 function isCardioExercise(ex) {
   if (!ex || typeof ex !== 'object') return false;
+  if (ex.useTimer === true && String(ex.origPart || ex.part || '').trim() === '기타') return false;
   if (ex.isCardio === true || ex.isCardio === 'true' || ex.isCardio === 1 || ex.isCardio === '1') return true;
   var partStr = String(ex.part || '').replace(/\s+/g, '');
   if (partStr.indexOf('유산소') !== -1 || /cardio/i.test(partStr)) return true;
@@ -499,6 +502,23 @@ function isCardioExercise(ex) {
     if (hasCardioField) return true;
   }
   return false;
+}
+
+function isOtherPartExercise(ex) {
+  if (!ex || typeof ex !== 'object') return false;
+  if (isCardioExercise(ex)) return false;
+  var p = String(ex.origPart || ex.part || '').trim();
+  if (p === '기타') return true;
+  var meta = findCatalogExerciseMeta(ex);
+  if (meta && String(meta.part || '').trim() === '기타') return true;
+  var mach = findMachineForExercise(ex);
+  if (mach && String(mach.part || '').trim() === '기타') return true;
+  return false;
+}
+
+function isTimerModeExercise(ex) {
+  if (!ex || typeof ex !== 'object') return false;
+  return ex.useTimer === true || isCardioExercise(ex);
 }
 
 function getCardioMinutes(ex) {
@@ -1153,6 +1173,67 @@ function calcMonthAchievement(year, monthIdx) {
   return { doneDays: uniqueDates.size, target: target, weeklyGoal: weeklyGoal, rate: rate };
 }
 
+function getAchievementMedalRank(rate) {
+  if (rate >= 100) return 4;
+  if (rate >= 75) return 3;
+  if (rate >= 50) return 2;
+  if (rate >= 25) return 1;
+  return 0;
+}
+
+function getAchievementMedalInfoByRank(rank) {
+  if (rank >= 4) return { rank: 4, emoji: '🏆', label: '100% 트로피 달성', cls: 'medal-trophy' };
+  if (rank === 3) return { rank: 3, emoji: '🥇', label: '75% 금메달 달성', cls: 'medal-gold' };
+  if (rank === 2) return { rank: 2, emoji: '🥈', label: '50% 은메달 달성', cls: 'medal-silver' };
+  if (rank === 1) return { rank: 1, emoji: '🥉', label: '25% 동메달 달성', cls: 'medal-bronze' };
+  return null;
+}
+
+function getMemberMonthMedalsStore() {
+  if (!state.memberId) return {};
+  var raw = safeGet('pt_monthly_medals_' + state.memberId, false);
+  if (!raw) return {};
+  try {
+    var parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveMemberMonthMedalsStore(mapObj) {
+  if (!state.memberId) return;
+  try {
+    safeSet('pt_monthly_medals_' + state.memberId, JSON.stringify(mapObj || {}), false);
+  } catch (e) {}
+}
+
+function getDisplayMonthMedal(y, m, ach) {
+  var liveRank = getAchievementMedalRank(ach.rate);
+  var now = new Date();
+  var isCurrentMonth = (y === now.getFullYear() && m === now.getMonth());
+  var mKey = y + '-' + String(m + 1).padStart(2, '0');
+  var store = getMemberMonthMedalsStore();
+  var storedRank = Number(store[mKey]) || 0;
+
+  // Current month reflects live logs accurately (and updates stored peak when achieved);
+  // Past months preserve highest achieved medal (isolated per memberId) even if weeklyGoal changed later
+  var effectiveRank = isCurrentMonth ? liveRank : Math.max(liveRank, storedRank);
+
+  if (isCurrentMonth) {
+    if (liveRank !== storedRank) {
+      if (liveRank > 0) store[mKey] = liveRank;
+      else delete store[mKey];
+      saveMemberMonthMedalsStore(store);
+    }
+  } else if (liveRank > storedRank) {
+    store[mKey] = liveRank;
+    saveMemberMonthMedalsStore(store);
+  }
+
+  return getAchievementMedalInfoByRank(effectiveRank);
+}
+
 function getAchievementGameTier(rate) {
   if (rate <= 0) return { cls: 'tier-0', lv: 'LV.0', title: '퀘스트 대기', icon: '👟' };
   if (rate < 25) return { cls: 'tier-1', lv: 'LV.1', title: '시동 걸기', icon: '🌱' };
@@ -1332,6 +1413,19 @@ function renderCalendarAndHome() {
   });
 
   document.getElementById('cal-title').textContent = y + '년 ' + (m + 1) + '월';
+  var medalEl = document.getElementById('cal-month-medal');
+  if (medalEl) {
+    var medalInfo = getDisplayMonthMedal(y, m, ach);
+    if (medalInfo) {
+      medalEl.className = 'cal-month-medal ' + medalInfo.cls;
+      medalEl.textContent = medalInfo.emoji;
+      medalEl.title = medalInfo.label;
+      medalEl.setAttribute('aria-label', medalInfo.label);
+    } else {
+      medalEl.className = 'cal-month-medal hidden';
+      medalEl.textContent = '';
+    }
+  }
   var firstDay = new Date(y, m, 1).getDay();
   var daysInMonth = new Date(y, m + 1, 0).getDate();
   var todayStr = getTodayStr();
@@ -1415,8 +1509,10 @@ function renderSelectedDateDetail(pts, logs) {
     var cardioCnt = 0;
     var strengthCnt = 0;
     var totalSetsCnt = 0;
+    var timerOtherCnt = 0;
     exList.forEach(function(ex) {
       if (isCardioExercise(ex)) cardioCnt++;
+      else if (isTimerModeExercise(ex)) timerOtherCnt++;
       else {
         strengthCnt++;
         totalSetsCnt += toArray(ex.sets).length;
@@ -1426,6 +1522,7 @@ function renderSelectedDateDetail(pts, logs) {
     var summaryParts = [];
     if (strengthCnt > 0) summaryParts.push('근력 ' + strengthCnt + '종 · ' + totalSetsCnt + '세트');
     if (cardioCnt > 0) summaryParts.push('유산소 ' + cardioCnt + '종');
+    if (timerOtherCnt > 0) summaryParts.push('타이머 ' + timerOtherCnt + '종');
     var summarySubText = summaryParts.join(' / ');
 
     var exSectionHtml = '';
@@ -1434,11 +1531,13 @@ function renderSelectedDateDetail(pts, logs) {
     } else if (!isExpanded) {
       var previewPills = exList.map(function(ex) {
         var isC = isCardioExercise(ex);
+        var isT = isTimerModeExercise(ex);
         var partName = resolveExercisePart(ex);
         var ps = getPartStyle(partName);
-        var metaStr = isC ? (getCardioMinutes(ex) + '분') : (toArray(ex.sets).length + '세트');
+        var metaStr = isT ? (getCardioMinutes(ex) + '분') : (toArray(ex.sets).length + '세트');
+        var ic = isC ? '🏃' : (isT ? '⏱' : '💪');
         return '<span class="log-ex-preview-pill ' + ps.key + '">' +
-          '<span>' + (isC ? '🏃' : '💪') + '</span>' +
+          '<span>' + ic + '</span>' +
           '<span class="log-ex-preview-pill-name">' + esc(ex.name) + '</span>' +
           '<span class="log-ex-preview-pill-meta">' + esc(metaStr) + '</span>' +
         '</span>';
@@ -1459,12 +1558,15 @@ function renderSelectedDateDetail(pts, logs) {
           ? '<div class="log-ex-memo"><span>📝</span><span>' + esc(shortMemo) + '</span></div>'
           : '';
 
-        if (isCardioExercise(ex)) {
+        if (isTimerModeExercise(ex)) {
+          var isTrueCardio = isCardioExercise(ex);
+          var tPart = isTrueCardio ? '유산소' : resolveExercisePart(ex);
+          var tPs = getPartStyle(tPart);
           return '<div class="log-ex-row">' +
             '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
               '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">' +
-                '<strong style="font-size:13.5px;color:var(--text-strong);">🏃 ' + esc(ex.name) + '</strong>' +
-                '<span class="badge xs part-badge part-cardio">유산소</span>' +
+                '<strong style="font-size:13.5px;color:var(--text-strong);">' + (isTrueCardio ? '🏃 ' : '⏱ ') + esc(ex.name) + '</strong>' +
+                '<span class="badge xs ' + tPs.badge + '">' + esc(tPart) + '</span>' +
               '</div>' +
               '<span class="log-pill-cardio">' + esc(formatCardioSummary(ex.intensity, getCardioMinutes(ex))) + '</span>' +
             '</div>' +
@@ -1571,24 +1673,18 @@ function openDateLogEditor(logId) {
     review: existing ? (existing.review || '') : '',
     exercises: existing ? toArray(existing.exercises).map(function(ex) {
       var isCardio = isCardioExercise(ex);
+      var useTimer = isTimerModeExercise(ex);
+      var partName = isCardio ? '유산소' : (ex.part || resolveExercisePart(ex));
       var memoText = String(ex.memo || '').trim();
-      if (isCardio) {
-        return {
-          exerciseId: ex.exerciseId || '',
-          name: ex.name,
-          part: '유산소',
-          isCardio: true,
-          intensity: String(ex.intensity || ''),
-          minutes: getCardioMinutes(ex) || 30,
-          memo: memoText,
-          memoOpen: false
-        };
-      }
       return {
         exerciseId: ex.exerciseId || '',
         name: ex.name,
-        part: ex.part || '기타',
-        isCardio: false,
+        part: partName,
+        origPart: partName,
+        isCardio: isCardio,
+        useTimer: useTimer,
+        intensity: String(ex.intensity || ''),
+        minutes: getCardioMinutes(ex) || (isCardio ? 30 : 10),
         memo: memoText,
         memoOpen: false,
         sets: toArray(ex.sets).length
@@ -1624,9 +1720,9 @@ function addManualExToEditor() {
   var type = document.getElementById('de-manual-type').value;
   if (!name) { showToast('운동 이름을 입력해주세요.', 'warn'); return; }
   if (type === '유산소') {
-    state.dateEditor.exercises.push({ exerciseId: '', name: name, part: '유산소', isCardio: true, intensity: '', minutes: 20, memo: '', memoOpen: false });
+    state.dateEditor.exercises.push({ exerciseId: '', name: name, part: '유산소', origPart: '유산소', isCardio: true, useTimer: true, intensity: '', minutes: 20, memo: '', memoOpen: false, sets: [{ weight: 20, reps: 10 }] });
   } else {
-    state.dateEditor.exercises.push({ exerciseId: '', name: name, part: '근력', isCardio: false, memo: '', memoOpen: false, sets: [{ weight: 20, reps: 10 }] });
+    state.dateEditor.exercises.push({ exerciseId: '', name: name, part: '근력', origPart: '근력', isCardio: false, useTimer: false, intensity: '', minutes: 10, memo: '', memoOpen: false, sets: [{ weight: 20, reps: 10 }] });
   }
   toggleManualExForm(false);
   renderDateEditorExercises();
@@ -1648,6 +1744,15 @@ function updateEditorExMemo(exIdx, val) {
   if (ex) ex.memo = val;
 }
 
+function toggleEditorExMode(exIdx) {
+  var ex = state.dateEditor.exercises[exIdx];
+  if (!ex || !isOtherPartExercise(ex)) return;
+  ex.useTimer = !ex.useTimer;
+  if (ex.useTimer && (!ex.minutes || ex.minutes <= 0)) ex.minutes = 10;
+  if (!ex.useTimer && (!ex.sets || !ex.sets.length)) ex.sets = [{ weight: 20, reps: 10 }];
+  renderDateEditorExercises();
+}
+
 function renderDateEditorExercises() {
   var listEl = document.getElementById('de-exercises-list');
   if (!state.dateEditor.exercises.length) {
@@ -1658,6 +1763,11 @@ function renderDateEditorExercises() {
   listEl.innerHTML = state.dateEditor.exercises.map(function(ex, exIdx) {
     var memoText = String(ex.memo || '').trim();
     var memoBtnHtml = '<button type="button" class="ex-memo-btn ' + (memoText ? 'has-memo' : '') + '" onclick="toggleEditorExMemo(' + exIdx + ')">📝 ' + (ex.memoOpen ? '닫기' : (memoText ? '메모 수정' : '메모')) + '</button>';
+    var isOther = isOtherPartExercise(ex);
+    var isTimer = isTimerModeExercise(ex);
+    var modeBtnHtml = isOther
+      ? '<button type="button" class="ex-mode-btn ' + (isTimer ? 'is-timer' : '') + '" onclick="toggleEditorExMode(' + exIdx + ')">' + (isTimer ? '🏋️ 세트로 변경' : '⏱ 타이머로 변경') + '</button>'
+      : '';
     var memoBodyHtml = '';
     if (ex.memoOpen) {
       memoBodyHtml = '<div class="ex-memo-inline">' +
@@ -1668,16 +1778,18 @@ function renderDateEditorExercises() {
       memoBodyHtml = '<div class="ex-memo-preview" onclick="toggleEditorExMemo(' + exIdx + ')">📝 ' + esc(memoText) + '</div>';
     }
 
-    if (ex.isCardio) {
-      return '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;border-left:4px solid #10b981;">' +
+    if (isTimer) {
+      var tPart = ex.isCardio ? '유산소' : resolveExercisePart(ex);
+      var tPs = getPartStyle(tPart);
+      return '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;border-left:4px solid ' + tPs.bar + ';">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-          '<div class="active-ex-title-wrap"><span class="badge part-badge part-cardio">유산소</span> <strong style="font-size:13.5px;">' + esc(ex.name) + '</strong> ' + memoBtnHtml + '</div>' +
+          '<div class="active-ex-title-wrap"><span class="badge ' + tPs.badge + '">' + esc(tPart) + '</span> <strong style="font-size:13.5px;">' + esc(ex.name) + '</strong> ' + memoBtnHtml + ' ' + modeBtnHtml + '</div>' +
           '<button type="button" style="color:var(--red);font-size:12px;font-weight:700;flex-shrink:0;" onclick="removeEditorEx(' + exIdx + ')">삭제</button>' +
         '</div>' +
         memoBodyHtml +
         '<div style="display:grid;grid-template-columns:1.4fr 0.8fr;gap:8px;">' +
-          '<div><label class="field-label">강도</label><input class="input-box" style="height:36px;font-size:12.5px;" type="text" placeholder="예: 경사10/속도5" value="' + esc(ex.intensity) + '" oninput="updateEditorCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
-          '<div><label class="field-label">시간 (분)</label><input class="input-box" style="height:36px;font-size:12.5px;text-align:center;font-weight:700;" type="number" min="1" value="' + ex.minutes + '" oninput="updateEditorCardio(' + exIdx + ',\'minutes\',this.value)" /></div>' +
+          '<div><label class="field-label">강도</label><input class="input-box" style="height:36px;font-size:12.5px;" type="text" placeholder="예: 경사10/속도5" value="' + esc(ex.intensity || '') + '" oninput="updateEditorCardio(' + exIdx + ',\'intensity\',this.value)" /></div>' +
+          '<div><label class="field-label">시간 (분)</label><input class="input-box" style="height:36px;font-size:12.5px;text-align:center;font-weight:700;" type="number" min="1" value="' + (ex.minutes || 10) + '" oninput="updateEditorCardio(' + exIdx + ',\'minutes\',this.value)" /></div>' +
         '</div></div>';
     }
 
@@ -1694,7 +1806,7 @@ function renderDateEditorExercises() {
     var edPs = getPartStyle(edPart);
     return '<div style="background:var(--card-sub);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;border-left:4px solid ' + edPs.bar + ';">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-        '<div class="active-ex-title-wrap"><span class="badge ' + edPs.badge + '">' + esc(edPart) + '</span> <strong style="font-size:13.5px;">' + esc(ex.name) + '</strong> ' + memoBtnHtml + '</div>' +
+        '<div class="active-ex-title-wrap"><span class="badge ' + edPs.badge + '">' + esc(edPart) + '</span> <strong style="font-size:13.5px;">' + esc(ex.name) + '</strong> ' + memoBtnHtml + ' ' + modeBtnHtml + '</div>' +
         '<button type="button" style="color:var(--red);font-size:12px;font-weight:700;flex-shrink:0;" onclick="removeEditorEx(' + exIdx + ')">삭제</button>' +
       '</div>' +
       memoBodyHtml +
@@ -1770,22 +1882,24 @@ async function saveDateEditorLog() {
 
   var cleaned = state.dateEditor.exercises.map(function(ex) {
     var memoStr = String(ex.memo || '').trim();
-    if (ex.isCardio) {
+    if (isTimerModeExercise(ex)) {
+      var isTrueCardio = isCardioExercise(ex);
       var cObj = {
         exerciseId: ex.exerciseId || '',
         name: ex.name,
-        part: '유산소',
-        isCardio: true,
+        part: isTrueCardio ? '유산소' : (ex.origPart || ex.part || '기타'),
+        isCardio: isTrueCardio,
         intensity: String(ex.intensity || '').trim(),
         minutes: Math.max(1, parseNum(ex.minutes) || 1)
       };
+      if (!isTrueCardio) cObj.useTimer = true;
       if (memoStr) cObj.memo = memoStr;
       return cObj;
     }
     var sObj = {
       exerciseId: ex.exerciseId || '',
       name: ex.name,
-      part: ex.part || '기타',
+      part: ex.origPart || ex.part || '기타',
       isCardio: false,
       sets: ex.sets.map(function(s) { return { weight: parseNum(s.weight), reps: Math.max(1, parseNum(s.reps) || 1) }; })
     };

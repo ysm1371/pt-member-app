@@ -546,7 +546,8 @@ function buildGrowthDataset() {
       if (!key) return;
 
       var rawSets = toArray(ex.sets);
-      var isCardio = isCardioExercise(ex);
+      var isTrueCardio = isCardioExercise(ex);
+      var isCardio = isTimerModeExercise(ex);
       var minsVal = isCardio ? getCardioMinutes(ex) : 0;
 
       var resolvedPart = resolveExercisePart(ex);
@@ -559,7 +560,8 @@ function buildGrowthDataset() {
           byDate: {}
         };
       } else {
-        if (isCardio) { exMap[key].isCardio = true; exMap[key].part = '유산소'; }
+        if (isTrueCardio) { exMap[key].isCardio = true; exMap[key].part = '유산소'; }
+        else if (isCardio) { exMap[key].isCardio = true; }
         else if ((!exMap[key].part || exMap[key].part === '근력' || exMap[key].part === '기타') && resolvedPart) {
           exMap[key].part = resolvedPart;
         }
@@ -1188,6 +1190,9 @@ async function initApp() {
   if (savedView === 'grid2' || savedView === 'large1' || savedView === 'list') {
     state.machineViewMode = savedView;
   }
+
+  var savedCompact = safeGet(STORAGE_KEYS.MY_ROUTINE_COMPACT, false);
+  state.myRoutineCompact = savedCompact === '0' ? false : true;
 
   var savedId = safeGet(STORAGE_KEYS.SAVED_ID, false);
   if (savedId) {
