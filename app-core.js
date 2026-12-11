@@ -221,7 +221,10 @@ var state = {
   machineSelectMode: false,
   machineSelectedOrder: [],
   machineModal: { noteKey: null, parsed: null, mode: 'image', imgIdx: 0, editingNote: false },
-  routinePreview: { routineIdx: -1, title: '', originalItems: [], items: [] },
+  routinePreview: { source: 'common', routineIdx: -1, myRoutineId: null, title: '', originalTitle: '', originalItems: [], items: [] },
+  myRoutineBuilder: { part: '전체', selectedIds: [] },
+  saveMyRoutineDraft: { source: null, title: '', items: [] },
+  finishRoutineSaved: false,
   growthTypeFilter: 'all',
   growthSelectedKey: null,
   growthMetric: 'maxWeight',
@@ -296,6 +299,52 @@ function getPersonalExerciseNote(itemOrKey) {
   if (!key) return '';
   var raw = state.profile.exerciseNotes[key];
   return typeof raw === 'string' ? raw : '';
+}
+
+function generateMyRoutineId() {
+  var rand = Math.random().toString(36).slice(2, 7);
+  return 'myrt_' + Date.now() + '_' + rand;
+}
+
+function getMyRoutinesArray() {
+  if (!state.profile || !state.profile.myRoutines) return [];
+  var raw = state.profile.myRoutines;
+  var arr = [];
+  if (Array.isArray(raw)) {
+    raw.forEach(function(item, idx) {
+      if (item && typeof item === 'object') {
+        if (!item.id) item.id = 'myrt_' + idx;
+        arr.push(item);
+      }
+    });
+  } else if (typeof raw === 'object') {
+    Object.keys(raw).forEach(function(k) {
+      var item = raw[k];
+      if (item && typeof item === 'object') {
+        if (!item.id) item.id = k;
+        arr.push(item);
+      }
+    });
+  }
+  return arr.sort(function(a, b) {
+    return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
+  });
+}
+
+function isMachineFavorite(machineOrKey) {
+  if (!state.profile || !state.profile.favoriteMachines) return false;
+  var key = typeof machineOrKey === 'string' ? machineOrKey : getExerciseNoteKey(machineOrKey);
+  if (!key) return false;
+  return state.profile.favoriteMachines[key] === true;
+}
+
+function getFavoriteMachinesCount() {
+  var machines = (state.catalog && state.catalog.machines) ? state.catalog.machines : [];
+  var cnt = 0;
+  for (var i = 0; i < machines.length; i++) {
+    if (isMachineFavorite(machines[i])) cnt++;
+  }
+  return cnt;
 }
 
 function findCatalogExerciseMeta(ex) {
@@ -843,6 +892,9 @@ async function checkApprovalAndSync(silent) {
     renderHeader();
     renderCalendarAndHome();
     renderGrowthTab();
+    if (state.activeTab === 'workout' && !state.activeWorkout && state.workoutSubTab === 'custom') {
+      renderCustomRoutine();
+    }
     if (!silent) {
       if (state.activeTab === 'machines') renderMachines();
       if (state.activeTab === 'workout' && !state.activeWorkout) renderWorkoutTab();
@@ -885,6 +937,9 @@ function forceLogout(reasonMsg) {
   state.activeReorderUid = null;
   state.machineSelectMode = false;
   state.machineSelectedOrder = [];
+  state.myRoutineBuilder = { part: '전체', selectedIds: [] };
+  state.saveMyRoutineDraft = { source: null, title: '', items: [] };
+  state.finishRoutineSaved = false;
   showLoginScreen();
   if (reasonMsg) showLoginNotice(reasonMsg);
 }

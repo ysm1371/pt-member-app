@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="나의 운동 파트너" />
   <meta id="meta-theme-color" name="theme-color" content="#2563eb" />
   <title>나의 운동 파트너</title>
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <div id="app-shell">
@@ -139,7 +139,7 @@
         <section id="tab-workout" class="tab-panel hidden">
           <div id="workout-step-select" style="display:flex;flex-direction:column;gap:14px;">
             <div class="seg-tabs">
-              <button type="button" class="seg-btn" data-wsub="custom" onclick="setWorkoutSubTab('custom')">트레이너 맞춤</button>
+              <button type="button" class="seg-btn" data-wsub="custom" onclick="setWorkoutSubTab('custom')">나만의 운동</button>
               <button type="button" class="seg-btn" data-wsub="routines" onclick="setWorkoutSubTab('routines')">추천 메뉴판</button>
               <button type="button" class="seg-btn" data-wsub="pick" onclick="setWorkoutSubTab('pick')">직접 선택</button>
             </div>
@@ -205,9 +205,15 @@
             <span>💡 항목을 길게 누르면 여러 운동을 골라 바로 시작할 수 있어요.</span>
           </div>
 
-          <div id="machine-multi-bar" class="add-ex-multi-bar hidden">
-            <span>✓ <strong id="machine-multi-count">0</strong>개 선택됨 (다른 부위로 이동해도 유지)</span>
-            <button type="button" class="add-ex-cancel-btn" onclick="cancelMachineSelectMode()">선택 취소</button>
+          <div id="machine-multi-bar" class="add-ex-multi-bar machine-multi-bar-rich hidden">
+            <div class="machine-multi-top">
+              <span>✓ <strong id="machine-multi-count">0</strong>개 선택됨</span>
+              <span class="machine-multi-sub">다른 부위로 이동해도 유지</span>
+            </div>
+            <div class="machine-multi-actions">
+              <button type="button" id="machine-save-routine-btn" class="add-ex-save-btn" onclick="openSaveSelectedMachinesAsRoutine()">+ 나만의 운동 등록</button>
+              <button type="button" class="add-ex-cancel-btn" onclick="cancelMachineSelectMode()">선택 취소</button>
+            </div>
           </div>
 
           <div class="view-switcher-row">
@@ -466,9 +472,9 @@
     <div id="modal-routine-detail" class="modal-backdrop hidden" style="z-index:84;" onclick="closeRoutineDetailModal()">
       <div class="modal-sheet" onclick="event.stopPropagation()">
         <div class="modal-header">
-          <div style="min-width:0;">
+          <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <span class="badge blue">추천 루틴 상세</span>
+              <span id="rd-source-badge" class="badge blue">추천 루틴 상세</span>
               <span id="rd-count-badge" class="badge gray">0종목</span>
             </div>
             <h3 id="rd-title" style="margin:6px 0 0;font-size:18px;font-weight:900;color:var(--text-strong);letter-spacing:-0.02em;">추천 루틴</h3>
@@ -476,6 +482,10 @@
           <button type="button" class="modal-close" onclick="closeRoutineDetailModal()">✕</button>
         </div>
         <div class="modal-body">
+          <div id="rd-title-edit-wrap" class="rd-title-edit-row hidden">
+            <label class="field-label" for="rd-title-input" style="margin-bottom:4px;">루틴 이름</label>
+            <input id="rd-title-input" class="input-box" style="height:40px;font-size:14px;font-weight:700;" type="text" maxlength="40" placeholder="루틴 이름 입력" oninput="onRoutinePreviewTitleInput(this.value)" />
+          </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span style="font-size:12px;color:var(--muted);font-weight:600;word-break:keep-all;">가이드를 미리 보고 운동을 추가·제외해 시작하세요.</span>
             <div style="display:flex;gap:6px;flex-shrink:0;">
@@ -485,8 +495,10 @@
           </div>
           <div id="rd-items-list" style="display:flex;flex-direction:column;gap:10px;"></div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn-soft" style="min-height:50px;height:50px;padding:0 16px;" onclick="closeRoutineDetailModal()">닫기</button>
+        <div class="modal-footer" style="flex-wrap:wrap;">
+          <button type="button" id="rd-delete-btn" class="btn-delete-log hidden" style="min-width:74px;padding:0 12px;font-size:13px;" onclick="deleteMyRoutineFromPreview()">🗑 삭제</button>
+          <button type="button" id="rd-save-btn" class="btn-soft hidden" style="min-height:50px;height:50px;padding:0 14px;color:var(--primary);border-color:rgba(37,99,235,0.3);background:var(--primary-soft);" onclick="saveMyRoutinePreviewChanges()">💾 저장</button>
+          <button type="button" id="rd-close-btn" class="btn-soft" style="min-height:50px;height:50px;padding:0 16px;" onclick="closeRoutineDetailModal()">닫기</button>
           <button type="button" id="rd-start-btn" class="btn-primary" style="flex:1;min-height:50px;height:50px;" onclick="startRoutineFromPreview()">이 구성으로 운동 시작</button>
         </div>
       </div>
@@ -500,7 +512,10 @@
           <button type="button" class="modal-close" onclick="closeModal('modal-finish')">✕</button>
         </div>
         <div class="modal-body">
-          <div id="finish-summary" style="background:var(--green-soft);color:var(--green);border-radius:14px;padding:12px;font-size:12.5px;font-weight:700;"></div>
+          <div class="finish-summary-row">
+            <div id="finish-summary" class="finish-summary-box"></div>
+            <button type="button" id="finish-save-routine-btn" class="finish-save-routine-btn" onclick="openSaveActiveWorkoutAsRoutine()">⭐ 나만의 운동<br/>등록하기</button>
+          </div>
           <div>
             <label class="field-label" for="finish-date">운동 날짜</label>
             <input id="finish-date" class="input-box" type="date" />
@@ -651,6 +666,60 @@
       </div>
     </div>
 
+    <!-- My Routine Builder Modal (Direct-Select Style) -->
+    <div id="modal-my-routine-builder" class="modal-backdrop hidden" style="z-index:86;" onclick="closeMyRoutineBuilder()">
+      <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3 style="margin:0;font-size:17px;font-weight:800;">나만의 운동 루틴 추가</h3>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">직접 선택과 동일하게 원하는 운동을 골라 내 계정에 저장하세요</div>
+          </div>
+          <button type="button" class="modal-close" onclick="closeMyRoutineBuilder()">✕</button>
+        </div>
+        <div class="modal-sticky-controls">
+          <div>
+            <label class="field-label" for="mrb-title" style="margin-bottom:4px;">루틴 이름</label>
+            <input id="mrb-title" class="input-box" style="height:42px;font-size:14px;font-weight:700;" type="text" maxlength="40" placeholder="예: 상체 등+이두 루틴, 하체 집중 데이" />
+          </div>
+          <input id="mrb-search" class="input-box" style="height:42px;" type="search" oninput="renderMyRoutineBuilder()" placeholder="운동 이름 검색 (예: 스쿼트, 트레드밀)" />
+          <div id="mrb-parts" class="chip-row"></div>
+          <div id="mrb-sel-bar" class="add-ex-multi-bar hidden" style="padding:7px 11px;">
+            <span>✓ <strong id="mrb-sel-count">0</strong>개 선택됨 (다른 부위 이동 시 유지)</span>
+            <button type="button" class="add-ex-cancel-btn" onclick="clearMyRoutineBuilderSelection()">선택 해제</button>
+          </div>
+        </div>
+        <div class="modal-body" style="padding-top:12px;">
+          <div id="mrb-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-soft" style="min-height:48px;height:48px;padding:0 16px;" onclick="closeMyRoutineBuilder()">취소</button>
+          <button type="button" id="mrb-save-btn" class="btn-primary" style="flex:1;" onclick="submitMyRoutineBuilder()">선택한 0개 운동 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Save My Routine Modal (From Machine Select or Workout Finish) -->
+    <div id="modal-save-my-routine" class="modal-backdrop center hidden" style="z-index:96;" onclick="closeSaveMyRoutineModal()">
+      <div class="modal-dialog" style="max-width:380px;" onclick="event.stopPropagation()">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <h3 style="margin:0;font-size:17px;font-weight:800;">⭐ 나만의 운동에 등록</h3>
+          <button type="button" class="modal-close" onclick="closeSaveMyRoutineModal()">✕</button>
+        </div>
+        <div>
+          <label class="field-label" for="smr-title">루틴 이름</label>
+          <input id="smr-title" class="input-box" style="height:42px;font-size:14px;font-weight:700;" type="text" maxlength="40" placeholder="예: 나만의 상체 루틴" />
+        </div>
+        <div>
+          <div class="field-label">등록될 운동 목록 (<span id="smr-count">0</span>종목)</div>
+          <div id="smr-preview-list" class="smr-preview-list"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;">
+          <button type="button" class="btn-soft" onclick="closeSaveMyRoutineModal()">취소</button>
+          <button type="button" id="smr-submit-btn" class="btn-primary" style="min-height:42px;height:42px;" onclick="confirmSaveMyRoutineModal()">나만의 운동 저장</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Confirm Dialog -->
     <div id="modal-confirm" class="modal-backdrop center hidden" style="z-index:100;">
       <div class="modal-dialog">
@@ -664,8 +733,8 @@
     </div>
   </div>
 
-  <script src="./app-core.js?v=2"></script>
-  <script src="./app-workout.js?v=2"></script>
-  <script src="./app-views.js?v=2"></script>
+  <script src="./app-core.js?v=3"></script>
+  <script src="./app-workout.js?v=3"></script>
+  <script src="./app-views.js?v=3"></script>
 </body>
 </html>

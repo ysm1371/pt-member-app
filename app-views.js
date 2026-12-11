@@ -23,6 +23,7 @@ function clearMachineLongPress() {
 
 function handleMachinePointerDown(e, mId) {
   if (state.machineSelectMode) return;
+  if (e.target && e.target.closest && e.target.closest('.machine-fav-btn')) return;
   machineDidLongPress = false;
   machinePressStart = { x: e.clientX || 0, y: e.clientY || 0 };
   clearMachineLongPress();
@@ -70,11 +71,43 @@ function cancelMachineSelectMode() {
   renderMachines();
 }
 
-function startSelectedMachinesWorkout() {
-  if (!state.machineSelectedOrder.length) {
-    showToast('시작할 운동을 1개 이상 선택해 주세요.', 'warn');
-    return;
+async function toggleMachineFavorite(mId) {
+  if (!state.memberId || !state.profile) return;
+  var m = (state.catalog.machines || []).find(function(x) { return x.id === mId; });
+  if (!m) return;
+  var key = getExerciseNoteKey(m);
+  if (!key) return;
+
+  if (!state.profile.favoriteMachines || typeof state.profile.favoriteMachines !== 'object') {
+    state.profile.favoriteMachines = {};
   }
+  var prev = state.profile.favoriteMachines[key] === true;
+  var next = !prev;
+
+  // Optimistic update
+  if (next) state.profile.favoriteMachines[key] = true;
+  else delete state.profile.favoriteMachines[key];
+  renderMachines();
+
+  try {
+    if (next) {
+      await fbPut('/memberProfiles/' + state.memberId + '/favoriteMachines/' + key + '.json', true);
+      showToast('⭐ "' + m.name + '" 즐겨찾기에 추가되었습니다.', 'success');
+    } else {
+      await fbDelete('/memberProfiles/' + state.memberId + '/favoriteMachines/' + key + '.json');
+      showToast('"' + m.name + '" 즐겨찾기가 해제되었습니다.');
+    }
+  } catch (err) {
+    console.error(err);
+    // Revert on failure
+    if (prev) state.profile.favoriteMachines[key] = true;
+    else delete state.profile.favoriteMachines[key];
+    renderMachines();
+    showToast('즐겨찾기 저장에 실패했습니다. 네트워크·규칙을 확인해주세요.', 'error');
+  }
+}
+
+function buildSelectedMachineItems() {
   var machines = state.catalog.machines || [];
   var items = [];
   state.machineSelectedOrder.forEach(function(mId) {
@@ -102,7 +135,26 @@ function startSelectedMachinesWorkout() {
       });
     }
   });
+  return items;
+}
 
+function openSaveSelectedMachinesAsRoutine() {
+  if (!state.machineSelectedOrder.length) {
+    showToast('등록할 운동을 1개 이상 선택해 주세요.', 'warn');
+    return;
+  }
+  var items = buildSelectedMachineItems();
+  if (!items.length) return;
+  var nextNum = getMyRoutinesArray().length + 1;
+  openSaveMyRoutineModal('machines', '나만의 루틴 ' + nextNum, items);
+}
+
+function startSelectedMachinesWorkout() {
+  if (!state.machineSelectedOrder.length) {
+    showToast('시작할 운동을 1개 이상 선택해 주세요.', 'warn');
+    return;
+  }
+  var items = buildSelectedMachineItems();
   if (!items.length) return;
   cancelMachineSelectMode();
   startWorkoutFromItems('운동 찾기에서 선택한 운동', items);
@@ -112,7 +164,8 @@ function startSelectedMachinesWorkout() {
 
 function renderMachines() {
   var machines = state.catalog.machines || [];
-  var parts = ['전체'].concat(Array.from(new Set(machines.map(function(m) { return m.part; }).filter(Boolean))));
+  var bodyParts = Array.from(new Set(machines.map(function(m) { return m.part; }).filter(Boolean)));
+  var favCount = getFavoriteMachinesCount();
   var q = (document.getElementById('machine-search').value || '').trim().toLowerCase();
 
   var selectMode = state.machineSelectMode;
@@ -121,6 +174,9 @@ function renderMachines() {
   document.getElementById('machine-select-hint').classList.toggle('hidden', selectMode);
   document.getElementById('machine-multi-bar').classList.toggle('hidden', !selectMode);
   document.getElementById('machine-multi-count').textContent = selCount;
+
+  var saveRtBtn = document.getElementById('machine-save-routine-btn');
+  if (saveRtBtn) saveRtBtn.disabled = selCount === 0;
 
   var floatBar = document.getElementById('machine-floating-cta');
   var startBtn = document.getElementById('machine-start-btn');
@@ -137,10 +193,18 @@ function renderMachines() {
     btn.classList.toggle('active', btn.dataset.vmode === state.machineViewMode);
   });
 
-  document.getElementById('machine-parts').innerHTML = renderPartFilterChips(parts, state.machinePart, 'setMachinePart');
+  // Render filter chips: 전체 + ⭐ 즐겨찾기 + body parts
+  var isAllAct = state.machinePart === '전체';
+  var isFavAct = state.machinePart === '__favorites__';
+  var chipsHtml = '<button type="button" class="chip ' + (isAllAct ? 'active' : '') + '" data-part="전체" onclick="setMachinePart(this.dataset.part)">전체</button>' +
+    '<button type="button" class="chip fav-chip ' + (isFavAct ? 'active' : '') + '" data-part="__favorites__" onclick="setMachinePart(this.dataset.part)">⭐ 즐겨찾기' + (favCount > 0 ? ' (' + favCount + ')' : '') + '</button>' +
+    renderPartFilterChips(bodyParts, state.machinePart, 'setMachinePart');
+  document.getElementById('machine-parts').innerHTML = chipsHtml;
 
   var filtered = machines.filter(function(m) {
-    var mp = state.machinePart === '전체' || m.part === state.machinePart;
+    var mp = state.machinePart === '전체'
+      ? true
+      : (state.machinePart === '__favorites__' ? isMachineFavorite(m) : m.part === state.machinePart);
     var mq = !q || String(m.name || '').toLowerCase().indexOf(q) !== -1 || String(m.part || '').toLowerCase().indexOf(q) !== -1 || String(m.desc || '').toLowerCase().indexOf(q) !== -1;
     return mp && mq;
   });
@@ -151,7 +215,11 @@ function renderMachines() {
   var container = document.getElementById('machine-list');
   if (!filtered.length) {
     container.className = '';
-    container.innerHTML = '<div class="empty-box">일치하는 운동 가이드가 없습니다.</div>';
+    if (state.machinePart === '__favorites__' && !q) {
+      container.innerHTML = '<div class="empty-box"><div style="font-size:26px;margin-bottom:6px;">⭐</div><div style="font-weight:800;color:var(--text);">즐겨찾기한 운동이 아직 없습니다</div><div style="font-size:12px;margin-top:4px;">2열 또는 대형 1열 보기에서 이미지 우측 상단의 ☆ 별표를 눌러 등록해 보세요!</div></div>';
+    } else {
+      container.innerHTML = '<div class="empty-box">일치하는 운동 가이드가 없습니다.</div>';
+    }
     return;
   }
 
@@ -165,6 +233,17 @@ function renderMachines() {
       'onpointerup="handleMachinePointerUp()" ' +
       'onpointercancel="handleMachinePointerUp()" ' +
       'onclick="handleMachineCardClick(this.dataset.mid)"';
+  }
+
+  function buildFavBtn(m) {
+    if (selectMode) return '';
+    var isFav = isMachineFavorite(m);
+    return '<button type="button" class="machine-fav-btn ' + (isFav ? 'active' : '') + '" ' +
+      'data-mid="' + esc(m.id) + '" ' +
+      'aria-label="' + (isFav ? '즐겨찾기 해제' : '즐겨찾기 추가') + '" ' +
+      'onpointerdown="event.stopPropagation()" ' +
+      'onclick="event.stopPropagation();toggleMachineFavorite(this.dataset.mid)">' +
+      (isFav ? '★' : '☆') + '</button>';
   }
 
   if (mode === 'grid2') {
@@ -184,15 +263,15 @@ function renderMachines() {
       if (media.gifSrc) pills += '<span class="badge xs green">GIF</span>';
       if (hasNote) pills += '<span class="machine-note-dot">📝 메모</span>';
 
-      return '<button type="button" class="guide-card-grid2 machine-card-selectable ' + (isSel ? 'selected' : '') + '" style="border-top:3px solid ' + ps.bar + ';" ' + buildCardAttrs(m) + '>' +
+      return '<div role="button" tabindex="0" class="guide-card-grid2 machine-card-selectable ' + (isSel ? 'selected' : '') + '" style="border-top:3px solid ' + ps.bar + ';" ' + buildCardAttrs(m) + '>' +
         (selectMode ? '<span class="machine-select-check">' + (isSel ? '✓' : '') + '</span>' : '') +
-        '<div class="guide-thumb-grid2">' + imgTag + '</div>' +
+        '<div class="guide-thumb-grid2">' + buildFavBtn(m) + imgTag + '</div>' +
         '<div class="guide-body-grid2">' +
           '<span class="badge xs ' + ps.badge + '" style="align-self:flex-start;">' + esc(m.part || '운동') + '</span>' +
           '<h3 class="guide-name-grid2">' + esc(m.name) + '</h3>' +
           (pills ? '<div class="guide-media-pills" style="margin-top:auto;">' + pills + '</div>' : '') +
         '</div>' +
-      '</button>';
+      '</div>';
     }).join('');
     return;
   }
@@ -214,9 +293,9 @@ function renderMachines() {
       if (media.gifSrc) pills += '<span class="badge green">🎞️ GIF</span>';
       if (hasNote) pills += '<span class="machine-note-dot">📝 메모</span>';
 
-      return '<button type="button" class="guide-card-large1 machine-card-selectable ' + (isSel ? 'selected' : '') + '" style="border-top:4px solid ' + ps.bar + ';" ' + buildCardAttrs(m) + '>' +
+      return '<div role="button" tabindex="0" class="guide-card-large1 machine-card-selectable ' + (isSel ? 'selected' : '') + '" style="border-top:4px solid ' + ps.bar + ';" ' + buildCardAttrs(m) + '>' +
         (selectMode ? '<span class="machine-select-check">' + (isSel ? '✓' : '') + '</span>' : '') +
-        '<div class="guide-thumb-large1">' + imgTag + '</div>' +
+        '<div class="guide-thumb-large1">' + buildFavBtn(m) + imgTag + '</div>' +
         '<div class="guide-body-large1">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
             '<span class="badge ' + ps.badge + '">' + esc(m.part || '운동') + '</span>' +
@@ -225,11 +304,12 @@ function renderMachines() {
           '<h3 class="guide-name-large1">' + esc(m.name) + '</h3>' +
           (m.desc ? '<p class="guide-desc-preview">' + esc(m.desc) + '</p>' : '') +
         '</div>' +
-      '</button>';
+      '</div>';
     }).join('');
     return;
   }
 
+  // List view: intentionally does NOT support favorite registration (no image)
   container.className = 'machine-list-compact';
   container.innerHTML = filtered.map(function(m) {
     var media = parseMachineMedia(m);
@@ -242,7 +322,7 @@ function renderMachines() {
     if (media.gifSrc) pills += '<span class="badge xs green">GIF</span>';
     if (hasNote) pills += '<span class="machine-note-dot">📝</span>';
 
-    return '<button type="button" class="guide-card-list machine-card-selectable ' + (isSel ? 'selected' : '') + '" style="--accent-color:' + ps.bar + ';" ' + buildCardAttrs(m) + '>' +
+    return '<div role="button" tabindex="0" class="guide-card-list machine-card-selectable ' + (isSel ? 'selected' : '') + '" style="--accent-color:' + ps.bar + ';" ' + buildCardAttrs(m) + '>' +
       '<div class="guide-list-left">' +
         '<span class="badge ' + ps.badge + '">' + esc(m.part || '운동') + '</span>' +
         '<span class="guide-name-list">' + esc(m.name) + '</span>' +
@@ -253,7 +333,7 @@ function renderMachines() {
           ? '<span class="pick-check-box" style="margin-left:4px;' + (isSel ? 'background:var(--primary);border-color:var(--primary);' : '') + '">' + (isSel ? '✓' : '') + '</span>'
           : '<span style="color:var(--muted);font-size:16px;font-weight:700;margin-left:2px;">›</span>') +
       '</div>' +
-    '</button>';
+    '</div>';
   }).join('');
 }
 

@@ -46,37 +46,352 @@ function openRoutinePreviewGuide(idx) {
 function renderCustomRoutine() {
   var cr = state.profile && state.profile.customRoutine;
   var items = toArray(cr && cr.items);
+  var myRoutines = getMyRoutinesArray();
   var box = document.getElementById('wsub-custom');
 
+  // Top header bar with right-top '+' button to add personal workout routine
+  var topBarHtml = '<div class="my-workout-topbar">' +
+    '<div class="my-workout-top-title">' +
+      '<strong>나만의 운동</strong>' +
+      '<span>트레이너 맞춤 운동 &amp; 내가 저장한 루틴</span>' +
+    '</div>' +
+    '<button type="button" class="btn-my-routine-add" onclick="openMyRoutineBuilder()">+ 추가</button>' +
+  '</div>';
+
+  // Existing Trainer Custom Routine block (preserved)
+  var trainerHtml = '';
   if (!cr || (!cr.comment && !items.length)) {
-    box.innerHTML = '<div class="empty-box"><div style="font-size:28px;margin-bottom:6px;">📋</div><div style="font-weight:800;color:var(--text);">등록된 맞춤 운동이 아직 없습니다</div><div style="font-size:12px;margin-top:4px;">추천 메뉴판이나 직접 선택 탭에서 운동을 시작해 보세요!</div></div>';
-    return;
+    trainerHtml = '<div class="empty-box" style="padding:18px 14px;"><div style="font-size:22px;margin-bottom:4px;">📋</div><div style="font-weight:800;color:var(--text);">등록된 트레이너 맞춤 운동이 아직 없습니다</div><div style="font-size:12px;margin-top:3px;">아래에 나만의 운동 루틴을 직접 등록해 보세요!</div></div>';
+  } else {
+    var itemsHtml = items.map(function(it, idx) {
+      var isCardio = isCardioExercise(it);
+      var partName = resolveExercisePart(it);
+      var ps = getPartStyle(partName);
+      return '<div class="log-ex-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" onclick="openCustomRoutineGuide(' + idx + ')">' +
+        '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;"><span class="badge ' + ps.badge + '">' + esc(partName) + '</span> <strong>' + esc(it.name) + '</strong><span style="font-size:11px;color:var(--primary);font-weight:700;">📖</span></div>' +
+        '<span style="font-size:12px;color:var(--muted);flex-shrink:0;">' + (isCardio ? esc(formatCardioSummary(it.intensity, getCardioMinutes(it) || 20)) : ((parseNum(it.sets) || 3) + '세트 x ' + (parseNum(it.reps) || 10) + '회')) + '</span></div>';
+    }).join('');
+
+    var noticeHtml = cr.comment
+      ? '<div class="trainer-custom-notice">' +
+          '<div class="trainer-notice-head">' +
+            '<span class="trainer-notice-pill">📢 트레이너 코멘트</span>' +
+          '</div>' +
+          '<div class="trainer-notice-body">' + esc(cr.comment) + '</div>' +
+        '</div>'
+      : '';
+
+    trainerHtml = noticeHtml +
+      '<div class="card" style="display:flex;flex-direction:column;gap:12px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:15.5px;">🔥 트레이너가 강추하는 맞춤 운동</strong><span class="badge blue">' + items.length + '종목</span></div>' +
+        '<div class="log-ex-box">' + (itemsHtml || '<div style="padding:8px 0;font-size:12px;color:var(--muted);">종목 없음</div>') + '</div>' +
+        (items.length ? '<button type="button" class="btn-primary" onclick="startCustomRoutineWorkout()">이 루틴으로 운동 시작</button>' : '') +
+      '</div>';
   }
 
-  var itemsHtml = items.map(function(it, idx) {
+  // Personal Saved Routines Section (Private per Account)
+  var myRoutinesCardsHtml = '';
+  if (!myRoutines.length) {
+    myRoutinesCardsHtml = '<div class="empty-box" style="padding:20px 14px;">' +
+      '<div style="font-size:24px;margin-bottom:6px;">⭐</div>' +
+      '<div style="font-weight:800;color:var(--text);">저장된 나만의 운동 루틴이 없습니다</div>' +
+      '<div style="font-size:12px;margin-top:4px;line-height:1.5;">우측 상단 <strong>[+ 추가]</strong> 버튼이나 <strong>운동 찾기</strong>·<strong>운동 완료</strong> 화면에서 나만의 루틴을 등록할 수 있어요.</div>' +
+    '</div>';
+  } else {
+    myRoutinesCardsHtml = myRoutines.map(function(rt) {
+      var rItems = toArray(rt.items);
+      var tags = rItems.map(function(it) {
+        var isCardio = isCardioExercise(it);
+        var partName = resolveExercisePart(it);
+        var ps = getPartStyle(partName);
+        var spec = isCardio
+          ? ((getCardioMinutes(it) || 20) + '분')
+          : ((parseNum(it.sets) || 3) + '세트 x ' + (parseNum(it.reps) || 10) + '회');
+        return '<span class="routine-tag ' + ps.key + '">' + esc(it.name) + ' (' + spec + ')</span>';
+      }).join(' ');
+      return '<div class="card routine-card-clickable" role="button" tabindex="0" style="display:flex;flex-direction:column;gap:10px;" data-rtid="' + esc(rt.id) + '" onclick="openMyRoutineDetailModal(this.dataset.rtid)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<strong style="font-size:15px;">' + esc(rt.title || '나만의 루틴') + '</strong>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+            '<span style="font-size:12px;color:var(--muted);font-weight:700;">' + rItems.length + '종목</span>' +
+            '<span class="routine-detail-link">자세히 ›</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + tags + '</div>' +
+        '<button type="button" class="btn-soft" style="color:var(--primary);" data-rtid="' + esc(rt.id) + '" onclick="event.stopPropagation();startMyRoutineById(this.dataset.rtid)">이 루틴으로 시작하기</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  var mySectionHtml = '<div class="my-routine-section">' +
+    '<div class="my-routine-section-head">' +
+      '<div class="my-routine-section-title"><span>⭐ 나만의 운동 루틴</span><span class="my-routine-private-tag">나만 보기</span></div>' +
+      '<span class="badge blue">' + myRoutines.length + '개</span>' +
+    '</div>' +
+    myRoutinesCardsHtml +
+  '</div>';
+
+  box.innerHTML = topBarHtml + trainerHtml + mySectionHtml;
+}
+
+// ---------------------------------------------------------
+// MY ROUTINE BUILDER (Direct-Select Style) & QUICK SAVE
+// ---------------------------------------------------------
+function openMyRoutineBuilder() {
+  var nextNum = getMyRoutinesArray().length + 1;
+  state.myRoutineBuilder = { part: '전체', selectedIds: [] };
+  var titleEl = document.getElementById('mrb-title');
+  var searchEl = document.getElementById('mrb-search');
+  if (titleEl) titleEl.value = '';
+  if (titleEl) titleEl.placeholder = '예: 나만의 루틴 ' + nextNum + ' (비워두면 자동 이름)';
+  if (searchEl) searchEl.value = '';
+  renderMyRoutineBuilder();
+  openModal('modal-my-routine-builder');
+}
+
+function closeMyRoutineBuilder() {
+  closeModal('modal-my-routine-builder');
+}
+
+function setMyRoutineBuilderPart(pt) {
+  state.myRoutineBuilder.part = pt;
+  renderMyRoutineBuilder();
+}
+
+function toggleMyRoutineBuilderEx(id) {
+  var arr = state.myRoutineBuilder.selectedIds;
+  var idx = arr.indexOf(id);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(id);
+  renderMyRoutineBuilder();
+}
+
+function clearMyRoutineBuilderSelection() {
+  state.myRoutineBuilder.selectedIds = [];
+  renderMyRoutineBuilder();
+}
+
+function renderMyRoutineBuilder() {
+  var allEx = state.catalog.exercises || [];
+  var parts = ['전체'].concat(Array.from(new Set(allEx.map(function(e) { return e.part; }).filter(Boolean))));
+  var q = (document.getElementById('mrb-search').value || '').trim().toLowerCase();
+  var selectedArr = state.myRoutineBuilder.selectedIds || [];
+
+  document.getElementById('mrb-parts').innerHTML = renderPartFilterChips(parts, state.myRoutineBuilder.part, 'setMyRoutineBuilderPart');
+
+  var filtered = allEx.filter(function(e) {
+    var mp = state.myRoutineBuilder.part === '전체' || e.part === state.myRoutineBuilder.part;
+    var mq = !q || String(e.name || '').toLowerCase().indexOf(q) !== -1 || String(e.part || '').toLowerCase().indexOf(q) !== -1;
+    return mp && mq;
+  });
+
+  document.getElementById('mrb-list').innerHTML = filtered.length ? filtered.map(function(e) {
+    var checked = selectedArr.indexOf(e.id) !== -1;
+    var isCardio = isCardioExercise(e);
+    var ps = getPartStyle(e.part);
+    return '<button type="button" class="pick-card ' + (checked ? 'checked' : '') + '" style="--accent-color:' + ps.bar + ';" data-exid="' + esc(e.id) + '" onclick="toggleMyRoutineBuilderEx(this.dataset.exid)">' +
+      '<span class="pick-check-box">' + (checked ? '✓' : '') + '</span>' +
+      '<div class="pick-card-body">' +
+        '<div class="pick-card-top">' +
+          '<div class="pick-ex-name">' + esc(e.name) + '</div>' +
+          '<div class="pick-badges">' +
+            '<span class="badge ' + ps.badge + '">' + esc(e.part || '기타') + '</span>' +
+            '<span class="badge ' + (isCardio ? 'green' : 'gray') + '">' + (isCardio ? '유산소' : '근력') + '</span>' +
+          '</div>' +
+        '</div>' +
+        (e.memo ? '<div class="pick-memo">' + esc(e.memo) + '</div>' : '') +
+      '</div>' +
+    '</button>';
+  }).join('') : '<div class="empty-box">검색 결과가 없습니다.</div>';
+
+  var count = selectedArr.length;
+  var selBar = document.getElementById('mrb-sel-bar');
+  var selCount = document.getElementById('mrb-sel-count');
+  var saveBtn = document.getElementById('mrb-save-btn');
+  if (selBar) selBar.classList.toggle('hidden', count === 0);
+  if (selCount) selCount.textContent = count;
+  if (saveBtn) {
+    saveBtn.disabled = count === 0;
+    saveBtn.textContent = count > 0 ? ('선택한 ' + count + '개 운동 저장') : '운동을 1개 이상 선택하세요';
+  }
+}
+
+async function saveMyRoutineToServer(routineObj) {
+  if (!state.memberId) throw new Error('NO_MEMBER');
+  await fbPut('/memberProfiles/' + state.memberId + '/myRoutines/' + routineObj.id + '.json', routineObj);
+  if (!state.profile.myRoutines || typeof state.profile.myRoutines !== 'object') {
+    state.profile.myRoutines = {};
+  }
+  state.profile.myRoutines[routineObj.id] = routineObj;
+  if (state.activeTab === 'workout' && !state.activeWorkout && state.workoutSubTab === 'custom') {
+    renderCustomRoutine();
+  }
+}
+
+async function submitMyRoutineBuilder() {
+  var selectedIds = state.myRoutineBuilder.selectedIds || [];
+  if (!selectedIds.length) {
+    showToast('루틴에 넣을 운동을 1개 이상 선택해 주세요.', 'warn');
+    return;
+  }
+  var allEx = state.catalog.exercises || [];
+  var items = [];
+  selectedIds.forEach(function(id) {
+    var e = allEx.find(function(x) { return x.id === id; });
+    if (!e) return;
+    items.push(isCardioExercise(e)
+      ? { exerciseId: e.id, name: e.name, part: '유산소', isCardio: true, intensity: '', minutes: 30 }
+      : { exerciseId: e.id, name: e.name, part: e.part || '기타', isCardio: false, sets: 3, reps: 10 });
+  });
+  if (!items.length) return;
+
+  var rawTitle = (document.getElementById('mrb-title').value || '').trim();
+  var title = rawTitle || ('나만의 루틴 ' + (getMyRoutinesArray().length + 1));
+  var nowIso = new Date().toISOString();
+  var routineObj = {
+    id: generateMyRoutineId(),
+    title: title,
+    items: items,
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+
+  var saveBtn = document.getElementById('mrb-save-btn');
+  if (saveBtn) saveBtn.disabled = true;
+  try {
+    await saveMyRoutineToServer(routineObj);
+    closeMyRoutineBuilder();
+    renderCustomRoutine();
+    showToast('"' + title + '" 루틴이 나만의 운동에 저장되었습니다!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('나만의 운동 저장에 실패했습니다. 네트워크·규칙을 확인해주세요.', 'error');
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+function openSaveMyRoutineModal(source, defaultTitle, items) {
+  var cleanItems = toArray(items).map(cloneRoutinePlanItem);
+  if (!cleanItems.length) {
+    showToast('등록할 운동이 없습니다.', 'warn');
+    return;
+  }
+  state.saveMyRoutineDraft = {
+    source: source,
+    title: defaultTitle || ('나만의 루틴 ' + (getMyRoutinesArray().length + 1)),
+    items: cleanItems
+  };
+
+  var titleEl = document.getElementById('smr-title');
+  if (titleEl) titleEl.value = state.saveMyRoutineDraft.title;
+  document.getElementById('smr-count').textContent = cleanItems.length;
+  document.getElementById('smr-preview-list').innerHTML = cleanItems.map(function(it) {
     var isCardio = isCardioExercise(it);
     var partName = resolveExercisePart(it);
     var ps = getPartStyle(partName);
-    return '<div class="log-ex-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" onclick="openCustomRoutineGuide(' + idx + ')">' +
-      '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;"><span class="badge ' + ps.badge + '">' + esc(partName) + '</span> <strong>' + esc(it.name) + '</strong><span style="font-size:11px;color:var(--primary);font-weight:700;">📖</span></div>' +
-      '<span style="font-size:12px;color:var(--muted);flex-shrink:0;">' + (isCardio ? esc(formatCardioSummary(it.intensity, getCardioMinutes(it) || 20)) : ((parseNum(it.sets) || 3) + '세트 x ' + (parseNum(it.reps) || 10) + '회')) + '</span></div>';
+    var spec = isCardio
+      ? formatCardioSummary(it.intensity, getCardioMinutes(it) || 20)
+      : ((parseNum(it.sets) || 3) + '세트 × ' + (parseNum(it.reps) || 10) + '회');
+    return '<div class="smr-preview-item">' +
+      '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
+        '<span class="badge xs ' + ps.badge + '">' + esc(partName) + '</span>' +
+        '<strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(it.name) + '</strong>' +
+      '</div>' +
+      '<span style="font-size:11.5px;color:var(--muted);flex-shrink:0;">' + esc(spec) + '</span>' +
+    '</div>';
   }).join('');
 
-  var noticeHtml = cr.comment
-    ? '<div class="trainer-custom-notice">' +
-        '<div class="trainer-notice-head">' +
-          '<span class="trainer-notice-pill">📢 트레이너 코멘트</span>' +
-        '</div>' +
-        '<div class="trainer-notice-body">' + esc(cr.comment) + '</div>' +
-      '</div>'
-    : '';
+  openModal('modal-save-my-routine');
+  setTimeout(function() { if (titleEl) titleEl.focus(); }, 60);
+}
 
-  box.innerHTML = noticeHtml +
-    '<div class="card" style="display:flex;flex-direction:column;gap:12px;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:15.5px;">🔥 트레이너가 강추하는 맞춤 운동</strong><span class="badge blue">' + items.length + '종목</span></div>' +
-      '<div class="log-ex-box">' + (itemsHtml || '<div style="padding:8px 0;font-size:12px;color:var(--muted);">종목 없음</div>') + '</div>' +
-      (items.length ? '<button type="button" class="btn-primary" onclick="startCustomRoutineWorkout()">이 루틴으로 운동 시작</button>' : '') +
-    '</div>';
+function closeSaveMyRoutineModal() {
+  closeModal('modal-save-my-routine');
+}
+
+async function confirmSaveMyRoutineModal() {
+  var draft = state.saveMyRoutineDraft;
+  if (!draft || !draft.items || !draft.items.length) return;
+
+  var rawTitle = (document.getElementById('smr-title').value || '').trim();
+  var title = rawTitle || ('나만의 루틴 ' + (getMyRoutinesArray().length + 1));
+  var nowIso = new Date().toISOString();
+  var routineObj = {
+    id: generateMyRoutineId(),
+    title: title,
+    items: draft.items.map(cloneRoutinePlanItem),
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+
+  var btn = document.getElementById('smr-submit-btn');
+  if (btn) btn.disabled = true;
+  try {
+    await saveMyRoutineToServer(routineObj);
+    closeSaveMyRoutineModal();
+    if (draft.source === 'machines') {
+      cancelMachineSelectMode();
+    } else if (draft.source === 'finish') {
+      state.finishRoutineSaved = true;
+      var fBtn = document.getElementById('finish-save-routine-btn');
+      if (fBtn) {
+        fBtn.classList.add('saved');
+        fBtn.innerHTML = '✓ 나만의 운동<br/>등록 완료';
+      }
+    }
+    showToast('⭐ "' + title + '"이(가) 나만의 운동에 저장되었습니다!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('나만의 운동 저장에 실패했습니다. 네트워크·규칙을 확인해주세요.', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function openSaveActiveWorkoutAsRoutine() {
+  var aw = state.activeWorkout;
+  if (!aw || !aw.exercises || !aw.exercises.length) {
+    showToast('등록할 운동 종목이 없습니다.', 'warn');
+    return;
+  }
+  var items = aw.exercises.map(function(ex) {
+    if (isCardioExercise(ex)) {
+      return {
+        exerciseId: ex.exerciseId || '',
+        name: ex.name,
+        part: '유산소',
+        isCardio: true,
+        intensity: String(ex.intensity || '').trim(),
+        minutes: getCardioMinutes(ex) || 20
+      };
+    }
+    var checked = toArray(ex.sets).filter(function(s) { return s.done; });
+    var list = checked.length ? checked : toArray(ex.sets);
+    var setCount = Math.max(1, list.length || 3);
+    var firstReps = list.length ? Math.max(1, parseNum(list[0].reps) || 10) : 10;
+    return {
+      exerciseId: ex.exerciseId || '',
+      name: ex.name,
+      part: resolveExercisePart(ex),
+      isCardio: false,
+      sets: setCount,
+      reps: firstReps
+    };
+  });
+
+  var d = new Date();
+  var mmdd = (d.getMonth() + 1) + '/' + d.getDate();
+  var baseTitle = (aw.title && aw.title !== '직접 선택한 오늘의 운동' && aw.title !== '운동 찾기에서 선택한 운동')
+    ? aw.title
+    : ('나의 운동 (' + mmdd + ')');
+  openSaveMyRoutineModal('finish', baseTitle, items);
+}
+
+function startMyRoutineById(routineId) {
+  var rt = getMyRoutinesArray().find(function(r) { return r.id === routineId; });
+  if (!rt) return;
+  startWorkoutFromItems(rt.title || '나만의 루틴', toArray(rt.items));
 }
 
 function startCustomRoutineWorkout() {
@@ -150,8 +465,28 @@ function openRoutineDetailModal(idx) {
   if (!rt) return;
   var orig = toArray(rt.items).map(cloneRoutinePlanItem);
   state.routinePreview = {
+    source: 'common',
     routineIdx: idx,
+    myRoutineId: null,
     title: rt.title || '추천 루틴',
+    originalTitle: rt.title || '추천 루틴',
+    originalItems: orig.map(cloneRoutinePlanItem),
+    items: orig
+  };
+  renderRoutineDetailModal();
+  openModal('modal-routine-detail');
+}
+
+function openMyRoutineDetailModal(routineId) {
+  var rt = getMyRoutinesArray().find(function(r) { return r.id === routineId; });
+  if (!rt) return;
+  var orig = toArray(rt.items).map(cloneRoutinePlanItem);
+  state.routinePreview = {
+    source: 'my',
+    routineIdx: -1,
+    myRoutineId: rt.id,
+    title: rt.title || '나만의 루틴',
+    originalTitle: rt.title || '나만의 루틴',
     originalItems: orig.map(cloneRoutinePlanItem),
     items: orig
   };
@@ -163,9 +498,23 @@ function closeRoutineDetailModal() {
   closeModal('modal-routine-detail');
 }
 
+function onRoutinePreviewTitleInput(val) {
+  if (!state.routinePreview) return;
+  state.routinePreview.title = val;
+  document.getElementById('rd-title').textContent = (val || '').trim() || '나만의 루틴';
+  var isMy = state.routinePreview.source === 'my';
+  var modified = isRoutinePreviewModified();
+  document.getElementById('rd-reset-btn').classList.toggle('hidden', !modified);
+  if (isMy) {
+    document.getElementById('rd-save-btn').classList.toggle('hidden', !modified);
+  }
+}
+
 function isRoutinePreviewModified() {
   var rp = state.routinePreview;
-  if (!rp || rp.items.length !== rp.originalItems.length) return true;
+  if (!rp) return false;
+  if (rp.source === 'my' && String(rp.title || '').trim() !== String(rp.originalTitle || '').trim()) return true;
+  if (rp.items.length !== rp.originalItems.length) return true;
   for (var i = 0; i < rp.items.length; i++) {
     var a = rp.items[i], b = rp.originalItems[i];
     if (a.name !== b.name || a.exerciseId !== b.exerciseId) return true;
@@ -176,9 +525,10 @@ function isRoutinePreviewModified() {
 function resetRoutinePreview() {
   var rp = state.routinePreview;
   if (!rp) return;
+  rp.title = rp.originalTitle || rp.title;
   rp.items = rp.originalItems.map(cloneRoutinePlanItem);
   renderRoutineDetailModal();
-  showToast('원래 추천 루틴 구성으로 되돌렸습니다.');
+  showToast('원래 루틴 구성으로 되돌렸습니다.');
 }
 
 function removeRoutinePreviewItem(idx) {
@@ -189,13 +539,82 @@ function removeRoutinePreviewItem(idx) {
   if (removed) showToast(removed.name + ' 항목을 제외했습니다.');
 }
 
+async function saveMyRoutinePreviewChanges() {
+  var rp = state.routinePreview;
+  if (!rp || rp.source !== 'my' || !rp.myRoutineId) return;
+  if (!rp.items.length) {
+    showToast('최소 1개 이상의 운동을 남겨주세요.', 'warn');
+    return;
+  }
+  var cleanTitle = String(rp.title || '').trim() || '나만의 루틴';
+  var existing = (state.profile && state.profile.myRoutines) ? state.profile.myRoutines[rp.myRoutineId] : null;
+  var payload = {
+    id: rp.myRoutineId,
+    title: cleanTitle,
+    items: rp.items.map(cloneRoutinePlanItem),
+    createdAt: (existing && existing.createdAt) ? existing.createdAt : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    await saveMyRoutineToServer(payload);
+    rp.title = cleanTitle;
+    rp.originalTitle = cleanTitle;
+    rp.originalItems = rp.items.map(cloneRoutinePlanItem);
+    renderRoutineDetailModal();
+    renderCustomRoutine();
+    showToast('나만의 운동 루틴 변경사항이 저장되었습니다.', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('루틴 저장에 실패했습니다. 네트워크·규칙을 확인해주세요.', 'error');
+  }
+}
+
+async function deleteMyRoutineFromPreview() {
+  var rp = state.routinePreview;
+  if (!rp || rp.source !== 'my' || !rp.myRoutineId) return;
+  var ok = await showConfirm('나만의 운동 삭제', '"' + (rp.originalTitle || rp.title || '나만의 루틴') + '" 루틴을 삭제할까요?');
+  if (!ok) return;
+  try {
+    await fbDelete('/memberProfiles/' + state.memberId + '/myRoutines/' + rp.myRoutineId + '.json');
+    if (state.profile && state.profile.myRoutines) {
+      delete state.profile.myRoutines[rp.myRoutineId];
+    }
+    closeRoutineDetailModal();
+    renderCustomRoutine();
+    showToast('나만의 운동 루틴이 삭제되었습니다.', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('루틴 삭제에 실패했습니다. 네트워크를 확인해주세요.', 'error');
+  }
+}
+
 function renderRoutineDetailModal() {
   var rp = state.routinePreview;
   if (!rp) return;
 
-  document.getElementById('rd-title').textContent = rp.title || '추천 루틴';
+  var isMy = rp.source === 'my';
+  var modified = isRoutinePreviewModified();
+
+  var badgeEl = document.getElementById('rd-source-badge');
+  if (badgeEl) {
+    badgeEl.className = isMy ? 'badge amber' : 'badge blue';
+    badgeEl.textContent = isMy ? '⭐ 나만의 운동 루틴' : '추천 루틴 상세';
+  }
+  document.getElementById('rd-title').textContent = (rp.title || '').trim() || (isMy ? '나만의 루틴' : '추천 루틴');
   document.getElementById('rd-count-badge').textContent = rp.items.length + '종목';
-  document.getElementById('rd-reset-btn').classList.toggle('hidden', !isRoutinePreviewModified());
+  document.getElementById('rd-reset-btn').classList.toggle('hidden', !modified);
+
+  var titleWrap = document.getElementById('rd-title-edit-wrap');
+  var titleInp = document.getElementById('rd-title-input');
+  if (titleWrap) titleWrap.classList.toggle('hidden', !isMy);
+  if (titleInp && isMy) titleInp.value = rp.title || '';
+
+  var delBtn = document.getElementById('rd-delete-btn');
+  var saveBtn = document.getElementById('rd-save-btn');
+  var closeBtn = document.getElementById('rd-close-btn');
+  if (delBtn) delBtn.classList.toggle('hidden', !isMy);
+  if (saveBtn) saveBtn.classList.toggle('hidden', !(isMy && modified));
+  if (closeBtn) closeBtn.classList.toggle('hidden', isMy);
 
   var startBtn = document.getElementById('rd-start-btn');
   startBtn.disabled = rp.items.length === 0;
@@ -1143,6 +1562,12 @@ function openFinishWorkoutModal() {
   document.getElementById('finish-review').value = '';
   state.finishRating = 5;
   state.finishRatingIcon = 'star';
+  state.finishRoutineSaved = false;
+  var fBtn = document.getElementById('finish-save-routine-btn');
+  if (fBtn) {
+    fBtn.classList.remove('saved');
+    fBtn.innerHTML = '⭐ 나만의 운동<br/>등록하기';
+  }
   renderRatingPicker('finish', state.finishRatingIcon, state.finishRating, 'setFinishRatingIcon', 'setFinishRating');
   openModal('modal-finish');
 }
