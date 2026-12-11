@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pt-member-app-v3';
+const CACHE_NAME = 'pt-member-app-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css?v=3',
-  './app-core.js?v=3',
+  './app-core.js?v=4',
   './app-workout.js?v=3',
   './app-views.js?v=3',
   './manifest.json',

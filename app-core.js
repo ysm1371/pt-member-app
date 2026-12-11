@@ -61,8 +61,44 @@ function getPartStyle(part) {
   return PART_PALETTE[fk];
 }
 
+function getPartOrderRank(part) {
+  var p = String(part || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (p === '전체') return -100;
+  if (!p) return 103;
+  if (p.indexOf('유산소') !== -1 || p.indexOf('cardio') !== -1) return 0;
+  if (p === '팔' || p.indexOf('팔') !== -1 || p.indexOf('이두') !== -1 || p.indexOf('삼두') !== -1 || p.indexOf('전완') !== -1 || p === 'arm' || p === 'arms') return 100;
+  if (p.indexOf('코어') !== -1 || p.indexOf('복근') !== -1 || p.indexOf('복부') !== -1 || p.indexOf('core') !== -1 || p.indexOf('abs') !== -1) return 101;
+  if (p.indexOf('전신') !== -1 || p.indexOf('full') !== -1) return 102;
+  if (p === '기타' || p === 'other') return 103;
+  return 10;
+}
+
+function sortPartsList(parts) {
+  return toArray(parts)
+    .map(function(pt, idx) { return { pt: pt, idx: idx, rank: getPartOrderRank(pt) }; })
+    .sort(function(a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return a.idx - b.idx;
+    })
+    .map(function(x) { return x.pt; });
+}
+
+function sortCatalogItemsByPart(items) {
+  return toArray(items)
+    .map(function(item, idx) {
+      var isC = item && (item.isCardio === true || item.isCardio === 'true' || item.isCardio === 1 || item.isCardio === '1');
+      var partLabel = isC ? '유산소' : (item && item.part);
+      return { item: item, idx: idx, rank: getPartOrderRank(partLabel) };
+    })
+    .sort(function(a, b) {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return a.idx - b.idx;
+    })
+    .map(function(x) { return x.item; });
+}
+
 function renderPartFilterChips(parts, activePart, onClickFn) {
-  return parts.map(function(pt) {
+  return sortPartsList(parts).map(function(pt) {
     var isAll = pt === '전체';
     var isAct = activePart === pt;
     if (isAll) {
@@ -856,8 +892,8 @@ async function loadAllDataAndEnter() {
 
   state.profile = profile;
   state.catalog = {
-    machines: toArray(catalog.machines),
-    exercises: toArray(catalog.exercises),
+    machines: sortCatalogItemsByPart(catalog.machines),
+    exercises: sortCatalogItemsByPart(catalog.exercises),
     routines: toArray(catalog.routines)
   };
 
@@ -884,8 +920,8 @@ async function checkApprovalAndSync(silent) {
     state.profile = profile;
     if (catalog) {
       state.catalog = {
-        machines: toArray(catalog.machines),
-        exercises: toArray(catalog.exercises),
+        machines: sortCatalogItemsByPart(catalog.machines),
+        exercises: sortCatalogItemsByPart(catalog.exercises),
         routines: toArray(catalog.routines)
       };
     }
