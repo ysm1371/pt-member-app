@@ -971,11 +971,14 @@ function saveActiveWorkoutState() {
   try {
     var aw = state.activeWorkout;
     var rt = state.restTimer;
+    var nowTs = Date.now();
+    state.activeWorkoutLastSavedAt = nowTs;
     var payload = {
       version: 1,
-      savedAt: Date.now(),
+      savedAt: nowTs,
       lastTab: state.activeTab || 'workout',
       defaultRestSeconds: state.defaultRestSeconds || 60,
+      restTimerPrefMinimized: Boolean(state.restTimerPrefMinimized),
       activeWorkout: {
         title: aw.title || '오늘의 운동',
         startedAt: Number(aw.startedAt) || Date.now(),
@@ -1040,9 +1043,11 @@ function restoreActiveWorkoutState() {
     return null;
   }
 
-  // Auto-expire abandoned workouts older than 24 hours
-  var ageMs = Date.now() - (Number(data.savedAt) || Number(data.activeWorkout.startedAt) || 0);
-  if (ageMs > 24 * 60 * 60 * 1000) {
+  // Auto-expire abandoned workouts older than 5 hours since last activity
+  var ACTIVE_WORKOUT_EXPIRE_MS = 5 * 60 * 60 * 1000;
+  var lastSavedTs = Number(data.savedAt) || Number(data.activeWorkout.startedAt) || 0;
+  var ageMs = Date.now() - lastSavedTs;
+  if (ageMs > ACTIVE_WORKOUT_EXPIRE_MS) {
     safeRemove(key, false);
     return null;
   }
@@ -1054,6 +1059,10 @@ function restoreActiveWorkoutState() {
   if (data.defaultRestSeconds) {
     state.defaultRestSeconds = Math.max(5, parseNum(data.defaultRestSeconds) || 60);
   }
+  if (typeof data.restTimerPrefMinimized === 'boolean') {
+    state.restTimerPrefMinimized = data.restTimerPrefMinimized;
+  }
+  state.activeWorkoutLastSavedAt = lastSavedTs;
 
   var restoredExercises = data.activeWorkout.exercises.map(function(ex) {
     var uid = ex.uid || ('aex_' + Date.now() + '_' + (activeUidSeq++));
@@ -1136,6 +1145,20 @@ function restoreActiveWorkoutState() {
 
 function syncActiveTimersFromClock() {
   if (!state.activeWorkout) return;
+  var ACTIVE_WORKOUT_EXPIRE_MS = 5 * 60 * 60 * 1000;
+  if (state.activeWorkoutLastSavedAt && (Date.now() - state.activeWorkoutLastSavedAt) > ACTIVE_WORKOUT_EXPIRE_MS) {
+    stopRestTimer(true);
+    stopAllCardioTimers(true);
+    stopElapsedTimer();
+    exitReorderMode();
+    state.activeWorkout = null;
+    state.activeWorkoutLastSavedAt = 0;
+    clearSavedActiveWorkout();
+    updateActiveWorkoutPopup();
+    if (state.activeTab === 'workout') renderWorkoutTab();
+    showToast('5시간 이상 경과한 미완료 운동 기록이 자동 정리되었습니다.');
+    return;
+  }
   var needRerender = false;
 
   // 1. Update elapsed displays
@@ -1702,8 +1725,11 @@ function syncRestTimerUI() {
 }
 
 function minimizeRestTimer(flag) {
+  var isMin = Boolean(flag);
+  state.restTimerPrefMinimized = isMin;
+  safeSet(STORAGE_KEYS.REST_TIMER_MINIMIZED, isMin ? '1' : '0', false);
   if (!state.restTimer.active) return;
-  state.restTimer.minimized = Boolean(flag);
+  state.restTimer.minimized = isMin;
   syncRestTimerUI();
   saveActiveWorkoutState();
 }
@@ -1729,7 +1755,7 @@ function startRestTimer(sec) {
   if (state.restTimer.interval) { clearInterval(state.restTimer.interval); state.restTimer.interval = null; }
   state.defaultRestSeconds = sec;
   state.restTimer.active = true;
-  state.restTimer.minimized = false;
+  state.restTimer.minimized = Boolean(state.restTimerPrefMinimized);
   state.restTimer.remaining = sec;
   state.restTimer.paused = false;
   state.restTimer.endAt = Date.now() + sec * 1000;

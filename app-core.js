@@ -10,7 +10,8 @@ var STORAGE_KEYS = {
   SAVED_ID: 'pt_member_saved_id',
   THEME: 'pt_member_theme',
   MACHINE_VIEW: 'pt_machine_view_mode',
-  MY_ROUTINE_COMPACT: 'pt_my_routine_compact'
+  MY_ROUTINE_COMPACT: 'pt_my_routine_compact',
+  REST_TIMER_MINIMIZED: 'pt_rest_timer_minimized'
 };
 
 var DAILY_GREETINGS = [
@@ -255,6 +256,9 @@ var state = {
   addExMultiMode: false,
   addExSelectedIds: new Set(),
   restTimer: { active: false, minimized: false, remaining: 0, paused: false, endAt: null, interval: null },
+  restTimerPrefMinimized: false,
+  activeWorkoutLastSavedAt: 0,
+  importRoutineTab: 'my',
   cardioTimers: {},
   machinePart: '전체',
   machineViewMode: 'grid2',
@@ -1966,4 +1970,175 @@ async function saveDateEditorLog() {
   renderCalendarAndHome();
   renderGrowthTab();
   showToast(isEdit ? '운동 기록이 수정되었습니다!' : '운동 기록이 추가되었습니다!', 'success');
+}
+
+
+// ---------------------------------------------------------
+// 8-B. IMPORT ROUTINE INTO DATE LOG EDITOR
+// ---------------------------------------------------------
+function openImportRoutineModal() {
+  var hasMy = getMyRoutinesArray().length > 0 || toArray(state.profile && state.profile.customRoutine && state.profile.customRoutine.items).length > 0;
+  state.importRoutineTab = hasMy ? 'my' : 'common';
+  renderImportRoutineModal();
+  openModal('modal-import-routine');
+}
+
+function closeImportRoutineModal() {
+  closeModal('modal-import-routine');
+}
+
+function setImportRoutineTab(tab) {
+  state.importRoutineTab = tab === 'common' ? 'common' : 'my';
+  renderImportRoutineModal();
+}
+
+function renderImportRoutineCard(source, keyVal, badgeText, badgeCls, title, items) {
+  var list = toArray(items);
+  var tags = list.map(function(it) {
+    var isTimer = isTimerModeExercise(it);
+    var partName = resolveExercisePart(it);
+    var ps = getPartStyle(partName);
+    var spec = isTimer
+      ? ((getCardioMinutes(it) || (isCardioExercise(it) ? 20 : 10)) + '분')
+      : ((parseNum(it.sets) || 3) + '세트 x ' + (parseNum(it.reps) || 10) + '회');
+    return '<span class="routine-tag ' + ps.key + '">' + esc(it.name) + ' (' + spec + ')</span>';
+  }).join(' ');
+
+  return '<div class="import-rt-card" role="button" tabindex="0" data-src="' + esc(source) + '" data-key="' + esc(keyVal) + '" onclick="importRoutineIntoDateEditor(this.dataset.src, this.dataset.key)">' +
+    '<div class="import-rt-head">' +
+      '<div class="import-rt-title-wrap">' +
+        '<span class="badge xs ' + badgeCls + '">' + esc(badgeText) + '</span>' +
+        '<strong style="font-size:14.5px;color:var(--text-strong);word-break:keep-all;">' + esc(title) + '</strong>' +
+        '<span style="font-size:11.5px;color:var(--muted);font-weight:700;">' + list.length + '종목</span>' +
+      '</div>' +
+      '<button type="button" class="import-rt-apply-btn" data-src="' + esc(source) + '" data-key="' + esc(keyVal) + '" onclick="event.stopPropagation();importRoutineIntoDateEditor(this.dataset.src, this.dataset.key)">+ 가져오기</button>' +
+    '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:5px;">' + tags + '</div>' +
+  '</div>';
+}
+
+function renderImportRoutineModal() {
+  var tab = state.importRoutineTab || 'my';
+  document.querySelectorAll('.ir-tab-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.irtab === tab);
+  });
+
+  var listEl = document.getElementById('import-routine-list');
+  if (!listEl) return;
+
+  if (tab === 'my') {
+    var html = '';
+    var crItems = toArray(state.profile && state.profile.customRoutine && state.profile.customRoutine.items);
+    if (crItems.length) {
+      html += renderImportRoutineCard('trainer', 'custom', '트레이너 맞춤', 'blue', '🔥 트레이너가 강추하는 맞춤 운동', crItems);
+    }
+
+    var myRoutines = getMyRoutinesArray();
+    myRoutines.forEach(function(rt) {
+      var rItems = toArray(rt.items);
+      if (!rItems.length) return;
+      html += renderImportRoutineCard('my', rt.id, '나만의 루틴', 'amber', rt.title || '나만의 루틴', rItems);
+    });
+
+    if (!html) {
+      listEl.innerHTML = '<div class="empty-box" style="padding:24px 16px;">' +
+        '<div style="font-size:26px;margin-bottom:6px;">⭐</div>' +
+        '<div style="font-weight:800;color:var(--text);">저장된 나만의 운동 루틴이 없습니다</div>' +
+        '<div style="font-size:12px;margin-top:4px;">위 <strong>[추천 메뉴판]</strong> 탭에서 가져오거나 나만의 운동을 먼저 등록해 보세요.</div>' +
+      '</div>';
+    } else {
+      listEl.innerHTML = html;
+    }
+    return;
+  }
+
+  var commonList = state.catalog.routines || [];
+  var commonHtml = '';
+  commonList.forEach(function(rt, idx) {
+    var rItems = toArray(rt.items);
+    if (!rItems.length) return;
+    commonHtml += renderImportRoutineCard('common', String(idx), '추천 메뉴판', 'blue', rt.title || '추천 루틴', rItems);
+  });
+
+  if (!commonHtml) {
+    listEl.innerHTML = '<div class="empty-box" style="padding:24px 16px;">등록된 추천 메뉴판이 없습니다.</div>';
+  } else {
+    listEl.innerHTML = commonHtml;
+  }
+}
+
+function importRoutineIntoDateEditor(source, keyVal) {
+  var title = '';
+  var items = [];
+
+  if (source === 'trainer') {
+    title = '트레이너 맞춤 운동';
+    items = toArray(state.profile && state.profile.customRoutine && state.profile.customRoutine.items);
+  } else if (source === 'my') {
+    var rt = getMyRoutinesArray().find(function(r) { return r.id === keyVal; });
+    if (rt) {
+      title = rt.title || '나만의 루틴';
+      items = toArray(rt.items);
+    }
+  } else if (source === 'common') {
+    var crt = (state.catalog.routines || [])[Number(keyVal)];
+    if (crt) {
+      title = crt.title || '추천 루틴';
+      items = toArray(crt.items);
+    }
+  }
+
+  if (!items.length) {
+    showToast('가져올 운동 종목이 없습니다.', 'warn');
+    return;
+  }
+
+  items.forEach(function(it) {
+    var isCardio = isCardioExercise(it);
+    var useTimer = isTimerModeExercise(it);
+    var partName = isCardio ? '유산소' : resolveExercisePart(it);
+    var lastW = isCardio ? 0 : (typeof findLastWeightForExercise === 'function' ? findLastWeightForExercise(it.name) : 20);
+
+    if (isCardio) {
+      state.dateEditor.exercises.push({
+        exerciseId: it.exerciseId || it.id || '',
+        name: it.name || '유산소',
+        part: '유산소',
+        origPart: '유산소',
+        isCardio: true,
+        useTimer: true,
+        intensity: String(it.intensity || ''),
+        minutes: getCardioMinutes(it) || 20,
+        memo: '',
+        memoOpen: false,
+        sets: [{ weight: 0, reps: 10 }]
+      });
+      return;
+    }
+
+    var setCount = Math.max(1, parseNum(it.sets) || 3);
+    var reps = Math.max(1, parseNum(it.reps) || 10);
+    var setsArr = [];
+    for (var s = 0; s < setCount; s++) {
+      setsArr.push({ weight: lastW, reps: reps });
+    }
+
+    state.dateEditor.exercises.push({
+      exerciseId: it.exerciseId || it.id || '',
+      name: it.name || '운동',
+      part: partName,
+      origPart: partName,
+      isCardio: false,
+      useTimer: useTimer,
+      intensity: String(it.intensity || ''),
+      minutes: getCardioMinutes(it) || 10,
+      memo: '',
+      memoOpen: false,
+      sets: setsArr
+    });
+  });
+
+  closeImportRoutineModal();
+  renderDateEditorExercises();
+  showToast('"' + title + '" (' + items.length + '종목)을 불러왔습니다!', 'success');
 }

@@ -1211,6 +1211,8 @@ async function initApp() {
   var savedCompact = safeGet(STORAGE_KEYS.MY_ROUTINE_COMPACT, false);
   state.myRoutineCompact = savedCompact === '0' ? false : true;
 
+  state.restTimerPrefMinimized = safeGet(STORAGE_KEYS.REST_TIMER_MINIMIZED, false) === '1';
+
   var savedId = safeGet(STORAGE_KEYS.SAVED_ID, false);
   if (savedId) {
     var idEl = document.getElementById('login-id');
