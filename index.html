@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="나의 운동 파트너" />
   <meta id="meta-theme-color" name="theme-color" content="#2563eb" />
   <title>나의 운동 파트너</title>
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div id="app-shell">
@@ -66,24 +66,47 @@
 
     <!-- ================= 2. MAIN APP SHELL ================= -->
     <div id="main-app" class="hidden">
-      <header class="app-header">
-        <div class="header-left">
-          <div id="header-avatar" class="avatar-box"></div>
-          <div class="header-info">
-            <div class="header-name-row">
-              <span id="header-name" class="header-name">회원 님</span>
-              <span id="header-pt-badge" class="pt-pill">잔여 0회</span>
+      <div class="top-sticky-shell">
+        <header class="app-header">
+          <div class="header-left">
+            <div id="header-avatar" class="avatar-box"></div>
+            <div class="header-info">
+              <div class="header-name-row">
+                <span id="header-name" class="header-name">회원 님</span>
+                <span id="header-pt-badge" class="pt-pill">잔여 0회</span>
+              </div>
+              <p id="header-greeting" class="header-greeting"></p>
             </div>
-            <p id="header-greeting" class="header-greeting"></p>
           </div>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="테마 전환">
-            <span class="theme-icon">🌙</span>
+          <div class="header-actions">
+            <button type="button" class="icon-btn" onclick="toggleTheme()" aria-label="테마 전환">
+              <span class="theme-icon">🌙</span>
+            </button>
+            <button type="button" class="icon-btn" onclick="openMyPage()" aria-label="마이페이지">👤</button>
+          </div>
+        </header>
+
+        <!-- Floating Active Workout Return Mini-Popup (Visible on Other Tabs) -->
+        <div id="active-workout-popup-wrap" class="aw-popup-wrap hidden">
+          <button type="button" class="aw-popup-card" onclick="returnToActiveWorkout()" aria-label="진행 중인 운동 화면으로 돌아가기">
+            <span class="aw-popup-dot"></span>
+            <div class="aw-popup-info">
+              <div class="aw-popup-top">
+                <span class="aw-popup-tag">운동 진행 중</span>
+                <strong id="aw-popup-title" class="aw-popup-title">오늘의 운동</strong>
+              </div>
+              <div class="aw-popup-sub">
+                <span id="aw-popup-current-ex" class="aw-popup-ex">진행 중</span>
+                <span>·</span>
+                <span id="aw-popup-progress">0/0</span>
+                <span>·</span>
+                <span id="aw-popup-elapsed" class="aw-popup-elapsed">00:00</span>
+              </div>
+            </div>
+            <span class="aw-popup-cta">돌아가기 ›</span>
           </button>
-          <button type="button" class="icon-btn" onclick="openMyPage()" aria-label="마이페이지">👤</button>
         </div>
-      </header>
+      </div>
 
       <main id="main-content">
         <!-- TAB 1: 달력·달성 -->
@@ -377,7 +400,7 @@
           <span class="nav-ic">📅</span><span>달력·달성</span>
         </button>
         <button type="button" class="nav-btn" data-tab="workout" onclick="switchTab('workout')">
-          <span class="nav-ic">🏋️</span><span>운동 시작</span>
+          <span class="nav-ic" style="position:relative;">🏋️<span id="nav-workout-live-dot" class="nav-live-dot hidden"></span></span><span>운동 시작</span>
         </button>
         <button type="button" class="nav-btn" data-tab="machines" onclick="switchTab('machines')">
           <span class="nav-ic">🔍</span><span>운동 찾기</span>
@@ -748,8 +771,8 @@
     </div>
   </div>
 
-  <script src="./app-core.js?v=6"></script>
-  <script src="./app-workout.js?v=6"></script>
-  <script src="./app-views.js?v=6"></script>
+  <script src="./app-core.js?v=7"></script>
+  <script src="./app-workout.js?v=7"></script>
+  <script src="./app-views.js?v=7"></script>
 </body>
 </html>

@@ -149,13 +149,30 @@ function openSaveSelectedMachinesAsRoutine() {
   openSaveMyRoutineModal('machines', '나만의 루틴 ' + nextNum, items);
 }
 
-function startSelectedMachinesWorkout() {
+async function startSelectedMachinesWorkout() {
   if (!state.machineSelectedOrder.length) {
     showToast('시작할 운동을 1개 이상 선택해 주세요.', 'warn');
     return;
   }
   var items = buildSelectedMachineItems();
   if (!items.length) return;
+
+  if (state.activeWorkout) {
+    var ok = await showConfirm(
+      '진행 중인 운동에 추가',
+      '현재 진행 중인 운동이 있습니다.\n선택한 ' + items.length + '개 운동을 기존 진행 목록에 추가할까요?'
+    );
+    if (!ok) return;
+    items.forEach(function(it) {
+      state.activeWorkout.exercises.push(createActiveExerciseObj(it));
+    });
+    saveActiveWorkoutState();
+    cancelMachineSelectMode();
+    switchTab('workout');
+    showToast('진행 중인 운동에 ' + items.length + '개 종목이 추가되었습니다!', 'success');
+    return;
+  }
+
   cancelMachineSelectMode();
   startWorkoutFromItems('운동 찾기에서 선택한 운동', items);
   switchTab('workout');
@@ -1203,8 +1220,27 @@ async function initApp() {
   }
 
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'visible' && state.memberId) {
+    if (document.visibilityState === 'hidden') {
+      if (state.activeWorkout && typeof saveActiveWorkoutState === 'function') {
+        saveActiveWorkoutState();
+      }
+    } else if (document.visibilityState === 'visible' && state.memberId) {
+      if (typeof syncActiveTimersFromClock === 'function') {
+        syncActiveTimersFromClock();
+      }
       checkApprovalAndSync(true);
+    }
+  });
+
+  window.addEventListener('pagehide', function() {
+    if (state.activeWorkout && typeof saveActiveWorkoutState === 'function') {
+      saveActiveWorkoutState();
+    }
+  });
+
+  window.addEventListener('beforeunload', function() {
+    if (state.activeWorkout && typeof saveActiveWorkoutState === 'function') {
+      saveActiveWorkoutState();
     }
   });
 

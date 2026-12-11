@@ -254,7 +254,7 @@ var state = {
   addExPart: '전체',
   addExMultiMode: false,
   addExSelectedIds: new Set(),
-  restTimer: { active: false, minimized: false, remaining: 0, paused: false, interval: null },
+  restTimer: { active: false, minimized: false, remaining: 0, paused: false, endAt: null, interval: null },
   cardioTimers: {},
   machinePart: '전체',
   machineViewMode: 'grid2',
@@ -920,8 +920,19 @@ async function loadAllDataAndEnter() {
     routines: toArray(catalog.routines)
   };
 
+  var restoredTab = null;
+  if (typeof restoreActiveWorkoutState === 'function') {
+    restoredTab = restoreActiveWorkoutState();
+  }
+  if (restoredTab) {
+    state.activeTab = restoredTab;
+  }
+
   showMainApp();
   renderAll();
+  if (typeof updateActiveWorkoutPopup === 'function') {
+    updateActiveWorkoutPopup();
+  }
   startPolling();
 }
 
@@ -982,8 +993,8 @@ function stopPolling() {
 
 function forceLogout(reasonMsg) {
   stopPolling();
-  stopRestTimer();
-  stopAllCardioTimers();
+  stopRestTimer(true);
+  stopAllCardioTimers(true);
   stopElapsedTimer();
   safeRemove(STORAGE_KEYS.MEMBER_ID, false);
   safeRemove(STORAGE_KEYS.CRED_KEY, false);
@@ -1002,6 +1013,9 @@ function forceLogout(reasonMsg) {
   state.logExpandState = {};
   state.achLastMonthKey = null;
   state.achLastDoneDays = null;
+  if (typeof updateActiveWorkoutPopup === 'function') {
+    updateActiveWorkoutPopup();
+  }
   showLoginScreen();
   if (reasonMsg) showLoginNotice(reasonMsg);
 }
@@ -1064,6 +1078,13 @@ function switchTab(tab) {
   if (tab === 'workout') renderWorkoutTab();
   if (tab === 'machines') renderMachines();
   if (tab === 'growth') renderGrowthTab();
+
+  if (typeof updateActiveWorkoutPopup === 'function') {
+    updateActiveWorkoutPopup();
+  }
+  if (state.activeWorkout && typeof saveActiveWorkoutState === 'function') {
+    saveActiveWorkoutState();
+  }
 }
 
 function renderHeader() {

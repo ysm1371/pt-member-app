@@ -942,8 +942,292 @@ function createActiveExerciseObj(item) {
     timerMode: 'countdown',
     seconds: mins * 60,
     running: false,
+    timerAnchorAt: null,
+    timerBaseSeconds: mins * 60,
     sets: sets
   };
+}
+
+// ---------------------------------------------------------
+// ACTIVE WORKOUT PERSISTENCE & FLOATING MINI-POPUP
+// ---------------------------------------------------------
+function getActiveWorkoutStorageKey() {
+  return state.memberId ? ('pt_active_workout_' + state.memberId) : null;
+}
+
+function clearSavedActiveWorkout() {
+  var key = getActiveWorkoutStorageKey();
+  if (key) safeRemove(key, false);
+}
+
+function saveActiveWorkoutState() {
+  var key = getActiveWorkoutStorageKey();
+  if (!key) return;
+  if (!state.activeWorkout) {
+    safeRemove(key, false);
+    return;
+  }
+
+  try {
+    var aw = state.activeWorkout;
+    var rt = state.restTimer;
+    var payload = {
+      version: 1,
+      savedAt: Date.now(),
+      lastTab: state.activeTab || 'workout',
+      defaultRestSeconds: state.defaultRestSeconds || 60,
+      activeWorkout: {
+        title: aw.title || '오늘의 운동',
+        startedAt: Number(aw.startedAt) || Date.now(),
+        exercises: toArray(aw.exercises).map(function(ex) {
+          return {
+            uid: ex.uid,
+            exerciseId: ex.exerciseId || '',
+            name: ex.name || '운동',
+            part: ex.part || '기타',
+            origPart: ex.origPart || ex.part || '기타',
+            isCardio: Boolean(ex.isCardio),
+            useTimer: Boolean(ex.useTimer),
+            intensity: String(ex.intensity || ''),
+            minutes: Math.max(0, parseNum(ex.minutes)),
+            done: Boolean(ex.done),
+            memo: String(ex.memo || ''),
+            timerMode: ex.timerMode === 'stopwatch' ? 'stopwatch' : 'countdown',
+            seconds: Math.max(0, Math.floor(parseNum(ex.seconds))),
+            running: Boolean(ex.running),
+            timerAnchorAt: ex.running ? (Number(ex.timerAnchorAt) || Date.now()) : null,
+            timerBaseSeconds: Math.max(0, Math.floor(parseNum(ex.timerBaseSeconds != null ? ex.timerBaseSeconds : ex.seconds))),
+            sets: toArray(ex.sets).map(function(s) {
+              return {
+                weight: parseNum(s.weight),
+                reps: Math.max(1, parseNum(s.reps) || 1),
+                done: Boolean(s.done)
+              };
+            })
+          };
+        })
+      },
+      restTimer: {
+        active: Boolean(rt.active),
+        minimized: Boolean(rt.minimized),
+        paused: Boolean(rt.paused),
+        remaining: Math.max(0, Math.ceil(parseNum(rt.remaining))),
+        endAt: (rt.active && !rt.paused && rt.endAt) ? Number(rt.endAt) : null
+      }
+    };
+    safeSet(key, JSON.stringify(payload), false);
+  } catch (e) {
+    console.error('Failed to persist active workout:', e);
+  }
+}
+
+function restoreActiveWorkoutState() {
+  var key = getActiveWorkoutStorageKey();
+  if (!key) return null;
+  var raw = safeGet(key, false);
+  if (!raw) return null;
+
+  var data = null;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    safeRemove(key, false);
+    return null;
+  }
+
+  if (!data || !data.activeWorkout || !Array.isArray(data.activeWorkout.exercises) || !data.activeWorkout.exercises.length) {
+    safeRemove(key, false);
+    return null;
+  }
+
+  // Auto-expire abandoned workouts older than 24 hours
+  var ageMs = Date.now() - (Number(data.savedAt) || Number(data.activeWorkout.startedAt) || 0);
+  if (ageMs > 24 * 60 * 60 * 1000) {
+    safeRemove(key, false);
+    return null;
+  }
+
+  stopAllCardioTimers(true);
+  stopRestTimer(true);
+  stopElapsedTimer();
+
+  if (data.defaultRestSeconds) {
+    state.defaultRestSeconds = Math.max(5, parseNum(data.defaultRestSeconds) || 60);
+  }
+
+  var restoredExercises = data.activeWorkout.exercises.map(function(ex) {
+    var uid = ex.uid || ('aex_' + Date.now() + '_' + (activeUidSeq++));
+    var isCardio = Boolean(ex.isCardio);
+    var useTimer = isCardio || Boolean(ex.useTimer);
+    var sets = toArray(ex.sets).length
+      ? toArray(ex.sets).map(function(s) {
+          return { weight: parseNum(s.weight), reps: Math.max(1, parseNum(s.reps) || 1), done: Boolean(s.done) };
+        })
+      : [{ weight: 20, reps: 10, done: false }];
+    return {
+      uid: uid,
+      exerciseId: ex.exerciseId || '',
+      name: ex.name || '운동',
+      part: ex.part || (isCardio ? '유산소' : '기타'),
+      origPart: ex.origPart || ex.part || (isCardio ? '유산소' : '기타'),
+      isCardio: isCardio,
+      useTimer: useTimer,
+      intensity: String(ex.intensity || ''),
+      minutes: Math.max(0, parseNum(ex.minutes)),
+      done: Boolean(ex.done),
+      memo: String(ex.memo || ''),
+      memoOpen: false,
+      timerMode: ex.timerMode === 'stopwatch' ? 'stopwatch' : 'countdown',
+      seconds: Math.max(0, Math.floor(parseNum(ex.seconds))),
+      running: Boolean(ex.running),
+      timerAnchorAt: ex.running ? (Number(ex.timerAnchorAt) || Number(data.savedAt) || Date.now()) : null,
+      timerBaseSeconds: Math.max(0, Math.floor(parseNum(ex.timerBaseSeconds != null ? ex.timerBaseSeconds : ex.seconds))),
+      sets: sets
+    };
+  });
+
+  state.activeReorderUid = null;
+  state.activeWorkout = {
+    title: data.activeWorkout.title || '오늘의 운동',
+    startedAt: Number(data.activeWorkout.startedAt) || Date.now(),
+    exercises: restoredExercises
+  };
+
+  // Sync and restart running cardio timers from real clock
+  restoredExercises.forEach(function(ex) {
+    if (ex.running && ex.timerAnchorAt) {
+      tickCardioExercise(ex, true);
+      if (ex.running) {
+        startCardioTimerInterval(ex.uid);
+      }
+    }
+  });
+
+  // Restore rest timer accurately from endAt
+  var srt = data.restTimer;
+  if (srt && srt.active) {
+    if (srt.paused) {
+      state.restTimer.active = true;
+      state.restTimer.minimized = Boolean(srt.minimized);
+      state.restTimer.paused = true;
+      state.restTimer.remaining = Math.max(1, Math.ceil(parseNum(srt.remaining)));
+      state.restTimer.endAt = null;
+      syncRestTimerUI();
+    } else if (srt.endAt) {
+      var rem = Math.ceil((Number(srt.endAt) - Date.now()) / 1000);
+      if (rem > 0) {
+        state.restTimer.active = true;
+        state.restTimer.minimized = Boolean(srt.minimized);
+        state.restTimer.paused = false;
+        state.restTimer.remaining = rem;
+        state.restTimer.endAt = Number(srt.endAt);
+        syncRestTimerUI();
+        startRestTimerInterval();
+      }
+    }
+  }
+
+  startElapsedTimer();
+  saveActiveWorkoutState();
+  showToast('진행 중이던 운동을 이어서 불러왔습니다.', 'success');
+
+  return data.lastTab === 'workout' ? 'workout' : null;
+}
+
+function syncActiveTimersFromClock() {
+  if (!state.activeWorkout) return;
+  var needRerender = false;
+
+  // 1. Update elapsed displays
+  var elapsedStr = formatMMSS((Date.now() - state.activeWorkout.startedAt) / 1000);
+  var el = document.getElementById('active-elapsed');
+  if (el) el.textContent = elapsedStr;
+  var popEl = document.getElementById('aw-popup-elapsed');
+  if (popEl) popEl.textContent = elapsedStr;
+
+  // 2. Sync running cardio/timer exercises from real clock
+  state.activeWorkout.exercises.forEach(function(ex) {
+    if (ex.running && ex.timerAnchorAt) {
+      var completed = tickCardioExercise(ex, false);
+      if (completed) needRerender = true;
+    }
+  });
+
+  // 3. Sync rest timer from endAt
+  var rt = state.restTimer;
+  if (rt.active && !rt.paused && rt.endAt) {
+    var rem = Math.ceil((rt.endAt - Date.now()) / 1000);
+    if (rem <= 0) {
+      stopRestTimer();
+      playBeep();
+      showToast('⏱ 쉬는 시간이 종료되었습니다! 다음 세트를 시작하세요.', 'success');
+    } else {
+      rt.remaining = rem;
+      syncRestTimerUI();
+    }
+  }
+
+  if (needRerender && state.activeTab === 'workout') {
+    renderActiveWorkout();
+  }
+  updateActiveWorkoutPopup();
+  saveActiveWorkoutState();
+}
+
+function updateActiveWorkoutPopup() {
+  var wrap = document.getElementById('active-workout-popup-wrap');
+  var navDot = document.getElementById('nav-workout-live-dot');
+  var aw = state.activeWorkout;
+
+  if (navDot) {
+    navDot.classList.toggle('hidden', !aw);
+  }
+  if (!wrap) return;
+
+  if (!aw || state.activeTab === 'workout') {
+    wrap.classList.add('hidden');
+    return;
+  }
+
+  var total = 0, done = 0;
+  var currentExName = '';
+  aw.exercises.forEach(function(ex) {
+    if (isTimerModeExercise(ex)) {
+      total++;
+      if (ex.done) done++;
+      else if (!currentExName) currentExName = ex.name;
+    } else {
+      var exDoneAll = true;
+      ex.sets.forEach(function(s) {
+        total++;
+        if (s.done) done++;
+        else exDoneAll = false;
+      });
+      if (!exDoneAll && !currentExName) currentExName = ex.name;
+    }
+  });
+
+  if (!currentExName && aw.exercises.length) {
+    currentExName = '모든 종목 완료!';
+  }
+
+  var titleEl = document.getElementById('aw-popup-title');
+  var exEl = document.getElementById('aw-popup-current-ex');
+  var progEl = document.getElementById('aw-popup-progress');
+  var elapsedEl = document.getElementById('aw-popup-elapsed');
+
+  if (titleEl) titleEl.textContent = aw.title || '오늘의 운동';
+  if (exEl) exEl.textContent = currentExName || '진행 중';
+  if (progEl) progEl.textContent = done + '/' + total;
+  if (elapsedEl) elapsedEl.textContent = formatMMSS((Date.now() - aw.startedAt) / 1000);
+
+  wrap.classList.remove('hidden');
+}
+
+function returnToActiveWorkout() {
+  if (!state.activeWorkout) return;
+  switchTab('workout');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function toggleActiveExerciseMode(uid) {
@@ -965,6 +1249,7 @@ function toggleActiveExerciseMode(uid) {
       ];
     }
   }
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -986,8 +1271,11 @@ function startElapsedTimer() {
   stopElapsedTimer();
   state.elapsedInterval = setInterval(function() {
     if (!state.activeWorkout) { stopElapsedTimer(); return; }
+    var str = formatMMSS((Date.now() - state.activeWorkout.startedAt) / 1000);
     var el = document.getElementById('active-elapsed');
-    if (el) el.textContent = formatMMSS((Date.now() - state.activeWorkout.startedAt) / 1000);
+    if (el) el.textContent = str;
+    var popEl = document.getElementById('aw-popup-elapsed');
+    if (popEl) popEl.textContent = str;
   }, 1000);
 }
 
@@ -996,11 +1284,14 @@ function stopElapsedTimer() {
 }
 
 function startWorkoutFromItems(title, items) {
-  stopAllCardioTimers();
+  stopAllCardioTimers(true);
+  stopRestTimer(true);
   state.activeReorderUid = null;
   state.activeWorkout = { title: title, startedAt: Date.now(), exercises: items.map(createActiveExerciseObj) };
   startElapsedTimer();
+  saveActiveWorkoutState();
   renderWorkoutTab();
+  updateActiveWorkoutPopup();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1122,6 +1413,7 @@ function moveActiveExerciseToSlot(slotIdx, finishAfter) {
     state.activeReorderUid = null;
     showToast('"' + item.name + '" 순서를 변경했습니다.', 'success');
   }
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -1134,6 +1426,7 @@ function shiftActiveExercise(uid, delta) {
   if (toIdx < 0 || toIdx >= aw.exercises.length) return;
   var item = aw.exercises.splice(fromIdx, 1)[0];
   aw.exercises.splice(toIdx, 0, item);
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -1159,7 +1452,10 @@ function toggleActiveExMemo(uid) {
 
 function updateActiveExMemo(uid, val) {
   var ex = findActiveExByUid(uid);
-  if (ex) ex.memo = val;
+  if (ex) {
+    ex.memo = val;
+    saveActiveWorkoutState();
+  }
 }
 
 function renderActiveWorkout() {
@@ -1304,12 +1600,16 @@ function renderActiveWorkout() {
   }
 
   document.getElementById('active-exercises-container').innerHTML = html;
+  updateActiveWorkoutPopup();
 }
 
 function updateActiveSet(uid, sIdx, field, val) {
   var ex = findActiveExByUid(uid);
   var s = ex && ex.sets && ex.sets[sIdx];
-  if (s) s[field] = Math.max(0, parseNum(val));
+  if (s) {
+    s[field] = Math.max(0, parseNum(val));
+    saveActiveWorkoutState();
+  }
 }
 
 function toggleActiveSetDone(uid, sIdx) {
@@ -1331,6 +1631,7 @@ function toggleActiveSetDone(uid, sIdx) {
     }
     target.done = false;
   }
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -1339,6 +1640,7 @@ function addActiveSet(uid) {
   if (!ex) return;
   var last = ex.sets[ex.sets.length - 1] || { weight: 20, reps: 10 };
   ex.sets.push({ weight: last.weight, reps: last.reps, done: false });
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -1346,6 +1648,7 @@ function removeActiveSet(uid) {
   var ex = findActiveExByUid(uid);
   if (!ex || ex.sets.length <= 1) { showToast('최소 1세트는 남겨두어야 합니다.', 'warn'); return; }
   ex.sets.pop();
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -1356,18 +1659,21 @@ async function removeActiveExercise(uid) {
   var idx = findActiveExIndexByUid(uid);
   if (idx >= 0) state.activeWorkout.exercises.splice(idx, 1);
   if (state.activeReorderUid === uid) state.activeReorderUid = null;
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
 async function confirmCancelWorkout() {
   var ok = await showConfirm('운동 취소', '진행 중인 운동 기록을 취소할까요? 저장되지 않은 내용은 사라집니다.');
   if (!ok) return;
-  stopRestTimer();
-  stopAllCardioTimers();
+  stopRestTimer(true);
+  stopAllCardioTimers(true);
   stopElapsedTimer();
   exitReorderMode();
   state.activeWorkout = null;
+  clearSavedActiveWorkout();
   renderWorkoutTab();
+  updateActiveWorkoutPopup();
 }
 
 // Rest & UID-keyed Cardio Timers
@@ -1399,6 +1705,24 @@ function minimizeRestTimer(flag) {
   if (!state.restTimer.active) return;
   state.restTimer.minimized = Boolean(flag);
   syncRestTimerUI();
+  saveActiveWorkoutState();
+}
+
+function startRestTimerInterval() {
+  if (state.restTimer.interval) { clearInterval(state.restTimer.interval); state.restTimer.interval = null; }
+  state.restTimer.interval = setInterval(function() {
+    var rt = state.restTimer;
+    if (!rt.active || rt.paused || !rt.endAt) return;
+    var rem = Math.ceil((rt.endAt - Date.now()) / 1000);
+    if (rem <= 0) {
+      stopRestTimer();
+      playBeep();
+      showToast('⏱ 쉬는 시간이 종료되었습니다! 다음 세트를 시작하세요.', 'success');
+      return;
+    }
+    rt.remaining = rem;
+    syncRestTimerUI();
+  }, 500);
 }
 
 function startRestTimer(sec) {
@@ -1408,37 +1732,51 @@ function startRestTimer(sec) {
   state.restTimer.minimized = false;
   state.restTimer.remaining = sec;
   state.restTimer.paused = false;
+  state.restTimer.endAt = Date.now() + sec * 1000;
   syncRestTimerUI();
-  state.restTimer.interval = setInterval(function() {
-    if (state.restTimer.paused) return;
-    state.restTimer.remaining--;
-    if (state.restTimer.remaining <= 0) {
-      stopRestTimer();
-      playBeep();
-      showToast('⏱ 쉬는 시간이 종료되었습니다! 다음 세트를 시작하세요.', 'success');
-      return;
-    }
-    syncRestTimerUI();
-  }, 1000);
+  startRestTimerInterval();
+  saveActiveWorkoutState();
 }
 
 function adjustRestTimer(delta) {
-  state.restTimer.remaining = Math.max(5, state.restTimer.remaining + delta);
+  var rt = state.restTimer;
+  if (!rt.active) return;
+  var curRem = (!rt.paused && rt.endAt) ? Math.max(0, Math.ceil((rt.endAt - Date.now()) / 1000)) : rt.remaining;
+  rt.remaining = Math.max(5, curRem + delta);
+  if (!rt.paused) {
+    rt.endAt = Date.now() + rt.remaining * 1000;
+  }
   syncRestTimerUI();
+  saveActiveWorkoutState();
 }
 
 function toggleRestTimerPause() {
-  state.restTimer.paused = !state.restTimer.paused;
+  var rt = state.restTimer;
+  if (!rt.active) return;
+  if (!rt.paused) {
+    if (rt.endAt) {
+      rt.remaining = Math.max(1, Math.ceil((rt.endAt - Date.now()) / 1000));
+    }
+    rt.endAt = null;
+    rt.paused = true;
+  } else {
+    rt.paused = false;
+    rt.endAt = Date.now() + Math.max(1, rt.remaining) * 1000;
+    startRestTimerInterval();
+  }
   syncRestTimerUI();
+  saveActiveWorkoutState();
 }
 
-function stopRestTimer() {
+function stopRestTimer(skipSave) {
   if (state.restTimer.interval) { clearInterval(state.restTimer.interval); state.restTimer.interval = null; }
   state.restTimer.active = false;
   state.restTimer.minimized = false;
   state.restTimer.paused = false;
   state.restTimer.remaining = 0;
+  state.restTimer.endAt = null;
   syncRestTimerUI();
+  if (!skipSave && state.activeWorkout) saveActiveWorkoutState();
 }
 
 function updateActiveCardio(uid, field, val) {
@@ -1448,12 +1786,14 @@ function updateActiveCardio(uid, field, val) {
     ex.minutes = Math.max(0, parseNum(val));
     if (ex.timerMode === 'countdown' && !ex.running) {
       ex.seconds = ex.minutes * 60;
+      ex.timerBaseSeconds = ex.seconds;
       var d = document.getElementById('cardio-display-' + uid);
       if (d) d.textContent = formatMMSS(ex.seconds);
     }
   } else {
     ex[field] = val;
   }
+  saveActiveWorkoutState();
 }
 
 function adjustActiveCardioMinutes(uid, delta) {
@@ -1464,18 +1804,76 @@ function adjustActiveCardioMinutes(uid, delta) {
   if (inp) inp.value = ex.minutes;
   if (ex.timerMode === 'countdown' && !ex.running) {
     ex.seconds = ex.minutes * 60;
+    ex.timerBaseSeconds = ex.seconds;
     var d = document.getElementById('cardio-display-' + uid);
     if (d) d.textContent = formatMMSS(ex.seconds);
   }
+  saveActiveWorkoutState();
 }
 
 function setCardioMode(uid, mode) {
   var ex = findActiveExByUid(uid);
   if (!ex) return;
-  stopCardioTimer(uid);
+  stopCardioTimer(uid, true);
   ex.timerMode = mode;
   ex.seconds = mode === 'countdown' ? ex.minutes * 60 : 0;
+  ex.timerBaseSeconds = ex.seconds;
+  ex.timerAnchorAt = null;
+  saveActiveWorkoutState();
   renderActiveWorkout();
+}
+
+function tickCardioExercise(cur, silent) {
+  if (!cur || !cur.running || !cur.timerAnchorAt) return false;
+  var elapsed = Math.max(0, Math.floor((Date.now() - cur.timerAnchorAt) / 1000));
+  var baseSec = Math.max(0, Math.floor(parseNum(cur.timerBaseSeconds)));
+
+  if (cur.timerMode === 'countdown') {
+    cur.seconds = Math.max(0, baseSec - elapsed);
+    if (cur.seconds <= 0) {
+      if (state.cardioTimers[cur.uid]) {
+        clearInterval(state.cardioTimers[cur.uid]);
+        delete state.cardioTimers[cur.uid];
+      }
+      cur.running = false;
+      cur.timerAnchorAt = null;
+      cur.timerBaseSeconds = 0;
+      cur.done = true;
+      if (!silent) {
+        playBeep();
+        showToast('🏃 ' + cur.name + ' 목표 시간 완료!', 'success');
+      }
+      saveActiveWorkoutState();
+      return true;
+    }
+  } else {
+    cur.seconds = baseSec + elapsed;
+    var elapsedMins = Math.max(1, Math.round(cur.seconds / 60));
+    if (elapsedMins > (parseNum(cur.minutes) || 0)) {
+      cur.minutes = elapsedMins;
+      var inp = document.getElementById('cardio-min-input-' + cur.uid);
+      if (inp) inp.value = cur.minutes;
+    }
+  }
+
+  var d = document.getElementById('cardio-display-' + cur.uid);
+  if (d) d.textContent = formatMMSS(cur.seconds);
+  return false;
+}
+
+function startCardioTimerInterval(uid) {
+  if (state.cardioTimers[uid]) { clearInterval(state.cardioTimers[uid]); delete state.cardioTimers[uid]; }
+  state.cardioTimers[uid] = setInterval(function() {
+    var cur = findActiveExByUid(uid);
+    if (!cur || !cur.running) {
+      if (state.cardioTimers[uid]) { clearInterval(state.cardioTimers[uid]); delete state.cardioTimers[uid]; }
+      return;
+    }
+    var finished = tickCardioExercise(cur, false);
+    if (finished) {
+      renderActiveWorkout();
+    }
+  }, 500);
 }
 
 function toggleCardioTimer(uid) {
@@ -1487,39 +1885,21 @@ function toggleCardioTimer(uid) {
     return;
   }
   ex.running = true;
-  state.cardioTimers[uid] = setInterval(function() {
-    var cur = findActiveExByUid(uid);
-    if (!cur) { stopCardioTimer(uid); return; }
-    if (cur.timerMode === 'countdown') {
-      cur.seconds = Math.max(0, cur.seconds - 1);
-      if (cur.seconds <= 0) {
-        stopCardioTimer(uid);
-        cur.done = true;
-        playBeep();
-        showToast('🏃 ' + cur.name + ' 목표 시간 완료!', 'success');
-        renderActiveWorkout();
-        return;
-      }
-    } else {
-      cur.seconds++;
-      var elapsedMins = Math.max(1, Math.round(cur.seconds / 60));
-      if (elapsedMins > (parseNum(cur.minutes) || 0)) {
-        cur.minutes = elapsedMins;
-        var inp = document.getElementById('cardio-min-input-' + uid);
-        if (inp) inp.value = cur.minutes;
-      }
-    }
-    var d = document.getElementById('cardio-display-' + uid);
-    if (d) d.textContent = formatMMSS(cur.seconds);
-  }, 1000);
+  ex.timerAnchorAt = Date.now();
+  ex.timerBaseSeconds = ex.seconds;
+  startCardioTimerInterval(uid);
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
 function resetCardioTimer(uid) {
   var ex = findActiveExByUid(uid);
   if (!ex) return;
-  stopCardioTimer(uid);
+  stopCardioTimer(uid, true);
   ex.seconds = ex.timerMode === 'countdown' ? ex.minutes * 60 : 0;
+  ex.timerBaseSeconds = ex.seconds;
+  ex.timerAnchorAt = null;
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
@@ -1527,19 +1907,40 @@ function toggleCardioDone(uid) {
   var ex = findActiveExByUid(uid);
   if (!ex) return;
   ex.done = !ex.done;
-  if (ex.done) stopCardioTimer(uid);
+  if (ex.done) stopCardioTimer(uid, true);
+  saveActiveWorkoutState();
   renderActiveWorkout();
 }
 
-function stopCardioTimer(uid) {
+function stopCardioTimer(uid, skipSave) {
   if (state.cardioTimers[uid]) { clearInterval(state.cardioTimers[uid]); delete state.cardioTimers[uid]; }
   var ex = findActiveExByUid(uid);
-  if (ex) ex.running = false;
+  if (ex) {
+    if (ex.running && ex.timerAnchorAt) {
+      var elapsed = Math.max(0, Math.floor((Date.now() - ex.timerAnchorAt) / 1000));
+      var baseSec = Math.max(0, Math.floor(parseNum(ex.timerBaseSeconds)));
+      ex.seconds = ex.timerMode === 'countdown' ? Math.max(0, baseSec - elapsed) : (baseSec + elapsed);
+    }
+    ex.running = false;
+    ex.timerAnchorAt = null;
+    ex.timerBaseSeconds = ex.seconds;
+  }
+  if (!skipSave && state.activeWorkout) saveActiveWorkoutState();
 }
 
-function stopAllCardioTimers() {
+function stopAllCardioTimers(skipSave) {
   Object.keys(state.cardioTimers).forEach(function(k) { clearInterval(state.cardioTimers[k]); });
   state.cardioTimers = {};
+  if (!skipSave && state.activeWorkout) {
+    state.activeWorkout.exercises.forEach(function(ex) {
+      if (ex.running) {
+        ex.running = false;
+        ex.timerAnchorAt = null;
+        ex.timerBaseSeconds = ex.seconds;
+      }
+    });
+    saveActiveWorkoutState();
+  }
 }
 
 // ---------------------------------------------------------
@@ -1703,7 +2104,7 @@ function selectAddExercise(exId) {
   appendExerciseToTarget(found);
   if (state.addExTarget === 'routine') renderRoutineDetailModal();
   else if (state.addExTarget === 'editor') renderDateEditorExercises();
-  else if (state.activeWorkout) renderActiveWorkout();
+  else if (state.activeWorkout) { saveActiveWorkoutState(); renderActiveWorkout(); }
   closeAddExerciseModal();
   showToast(found.name + ' 종목이 추가되었습니다.', 'success');
 }
@@ -1715,7 +2116,7 @@ function confirmAddExMulti() {
   selected.forEach(appendExerciseToTarget);
   if (state.addExTarget === 'routine') renderRoutineDetailModal();
   else if (state.addExTarget === 'editor') renderDateEditorExercises();
-  else if (state.activeWorkout) renderActiveWorkout();
+  else if (state.activeWorkout) { saveActiveWorkoutState(); renderActiveWorkout(); }
   var count = selected.length;
   closeAddExerciseModal();
   showToast(count + '개 운동 종목이 한 번에 추가되었습니다.', 'success');
@@ -1815,11 +2216,13 @@ async function saveActiveWorkoutLog() {
   if (!state.profile.workoutLogs) state.profile.workoutLogs = {};
   state.profile.workoutLogs[logId] = logObj;
 
-  stopRestTimer();
-  stopAllCardioTimers();
+  stopRestTimer(true);
+  stopAllCardioTimers(true);
   stopElapsedTimer();
   exitReorderMode();
   state.activeWorkout = null;
+  clearSavedActiveWorkout();
+  updateActiveWorkoutPopup();
   closeModal('modal-finish');
 
   var parts = dateStr.split('-').map(Number);
