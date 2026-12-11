@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="나의 운동 파트너" />
   <meta id="meta-theme-color" name="theme-color" content="#2563eb" />
   <title>나의 운동 파트너</title>
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div id="app-shell">
@@ -88,7 +88,7 @@
       <main id="main-content">
         <!-- TAB 1: 달력·달성 -->
         <section id="tab-home" class="tab-panel">
-          <div class="ach-card">
+          <div id="ach-card" class="ach-card">
             <div class="ach-top">
               <span id="ach-month-label" class="ach-label">2026년 12월 개인 운동 달성률</span>
               <button type="button" class="ach-goal-btn" onclick="openMyPage()">목표 설정 ⚙</button>
@@ -100,8 +100,22 @@
             <div class="ach-msg-box">
               <span id="ach-message" class="ach-msg-text"></span>
             </div>
-            <div class="ach-bar-track">
-              <div id="ach-bar" class="ach-bar-fill" style="width:0%"></div>
+
+            <!-- Game-Style EXP Progress Bar -->
+            <div class="ach-game-wrap">
+              <div class="ach-rpg-row">
+                <span id="ach-lv-badge" class="ach-lv-badge">LV.0 · 퀘스트 대기</span>
+                <span id="ach-next-quest" class="ach-next-quest">🎯 첫 출석까지 1일!</span>
+              </div>
+              <div id="ach-exp-stage" class="ach-exp-stage" role="button" tabindex="0" onclick="triggerAchBarSpark()" aria-label="달성률 게이지 효과 보기">
+                <div id="ach-runner" class="ach-runner-marker" style="left:0%">👟</div>
+                <div class="ach-bar-track">
+                  <div id="ach-bar" class="ach-bar-fill" style="width:0%"></div>
+                  <div id="ach-bar-segments" class="ach-bar-segments"></div>
+                </div>
+                <div id="ach-spark-layer" class="ach-spark-layer"></div>
+              </div>
+              <div id="ach-milestones" class="ach-milestones"></div>
             </div>
           </div>
 
@@ -733,7 +747,7 @@
     </div>
   </div>
 
-  <script src="./app-core.js?v=4"></script>
+  <script src="./app-core.js?v=5"></script>
   <script src="./app-workout.js?v=3"></script>
   <script src="./app-views.js?v=3"></script>
 </body>

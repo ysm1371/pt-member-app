@@ -229,6 +229,9 @@ var state = {
   calMonth: new Date().getMonth(),
   selectedDate: getTodayStr(),
   achMsgCache: {},
+  achLastMonthKey: null,
+  achLastDoneDays: null,
+  logExpandState: {},
   workoutSubTab: 'custom',
   pickPart: '전체',
   pickedIds: new Set(),
@@ -976,6 +979,9 @@ function forceLogout(reasonMsg) {
   state.myRoutineBuilder = { part: '전체', selectedIds: [] };
   state.saveMyRoutineDraft = { source: null, title: '', items: [] };
   state.finishRoutineSaved = false;
+  state.logExpandState = {};
+  state.achLastMonthKey = null;
+  state.achLastDoneDays = null;
   showLoginScreen();
   if (reasonMsg) showLoginNotice(reasonMsg);
 }
@@ -1147,6 +1153,159 @@ function calcMonthAchievement(year, monthIdx) {
   return { doneDays: uniqueDates.size, target: target, weeklyGoal: weeklyGoal, rate: rate };
 }
 
+function getAchievementGameTier(rate) {
+  if (rate <= 0) return { cls: 'tier-0', lv: 'LV.0', title: '퀘스트 대기', icon: '👟' };
+  if (rate < 25) return { cls: 'tier-1', lv: 'LV.1', title: '시동 걸기', icon: '🌱' };
+  if (rate < 50) return { cls: 'tier-2', lv: 'LV.2', title: '땀방울 루키', icon: '💧' };
+  if (rate < 75) return { cls: 'tier-3', lv: 'LV.3', title: '헬스장 단골', icon: '🔥' };
+  if (rate < 100) return { cls: 'tier-4', lv: 'LV.4', title: '근성장 마스터', icon: '⚡' };
+  if (rate === 100) return { cls: 'tier-5', lv: 'LV.5', title: '월간 클리어!', icon: '🏆' };
+  return { cls: 'tier-overdrive', lv: 'MAX', title: 'OVERDRIVE +' + (rate - 100) + '%', icon: '👑' };
+}
+
+function getAchievementNextQuestText(ach) {
+  var checkpoints = [
+    { pct: 25, label: '🥉 25%' },
+    { pct: 50, label: '🥈 50%' },
+    { pct: 75, label: '🥇 75%' },
+    { pct: 100, label: '🏆 클리어' }
+  ];
+  if (ach.doneDays === 0) {
+    return '🎯 첫 출석까지 딱 1일!';
+  }
+  if (ach.rate >= 100) {
+    var extra = ach.doneDays - ach.target;
+    return extra > 0 ? ('👑 목표 초과 +' + extra + '일 돌파 중!') : '🎉 이번 달 목표 퀘스트 완료!';
+  }
+  for (var i = 0; i < checkpoints.length; i++) {
+    var cp = checkpoints[i];
+    if (ach.rate < cp.pct) {
+      var needDays = Math.max(1, Math.ceil((ach.target * cp.pct) / 100) - ach.doneDays);
+      return cp.label + '까지 ' + needDays + '일 남음';
+    }
+  }
+  return '🔥 목표 달성 직전!';
+}
+
+function renderAchievementGameBar(y, m, ach) {
+  var tier = getAchievementGameTier(ach.rate);
+  var visualPct = Math.max(0, Math.min(100, ach.rate));
+  var runnerPct = ach.rate <= 0 ? 4 : Math.max(5, Math.min(96, visualPct));
+
+  var cardEl = document.getElementById('ach-card');
+  if (cardEl) {
+    cardEl.className = 'ach-card ' + tier.cls;
+  }
+
+  var lvEl = document.getElementById('ach-lv-badge');
+  if (lvEl) lvEl.textContent = tier.icon + ' ' + tier.lv + ' · ' + tier.title;
+
+  var qEl = document.getElementById('ach-next-quest');
+  if (qEl) qEl.textContent = getAchievementNextQuestText(ach);
+
+  var barEl = document.getElementById('ach-bar');
+  if (barEl) {
+    barEl.className = 'ach-bar-fill ' + tier.cls;
+    barEl.style.width = visualPct + '%';
+  }
+
+  var runnerEl = document.getElementById('ach-runner');
+  if (runnerEl) {
+    runnerEl.textContent = tier.icon;
+    runnerEl.style.left = runnerPct + '%';
+  }
+
+  // Segment ticks matching exact monthly target days (when <= 28)
+  var segEl = document.getElementById('ach-bar-segments');
+  if (segEl) {
+    var segCount = ach.target <= 28 ? ach.target : 4;
+    var segHtml = '';
+    for (var s = 0; s < segCount; s++) segHtml += '<span class="ach-bar-seg"></span>';
+    segEl.innerHTML = segHtml;
+  }
+
+  // Milestone reward checkpoints
+  var msEl = document.getElementById('ach-milestones');
+  if (msEl) {
+    var milestones = [
+      { pct: 25, icon: '🥉', cls: '' },
+      { pct: 50, icon: '🥈', cls: '' },
+      { pct: 75, icon: '🥇', cls: '' },
+      { pct: 100, icon: '🏆', cls: 'pos-100' }
+    ];
+    var highestIdx = -1;
+    for (var i = 0; i < milestones.length; i++) {
+      if (ach.rate >= milestones[i].pct) highestIdx = i;
+    }
+    msEl.innerHTML = milestones.map(function(ms, idx) {
+      var reached = ach.rate >= ms.pct;
+      var isCurrent = idx === highestIdx;
+      return '<span class="ach-ms-node ' + ms.cls + (reached ? ' reached' : '') + (isCurrent ? ' current' : '') + '" style="left:' + ms.pct + '%;">' +
+        '<span>' + ms.icon + '</span><span>' + ms.pct + '%</span></span>';
+    }).join('');
+  }
+
+  // Auto-fire celebratory EXP spark if doneDays increased in the same viewed month
+  var mKey = y + '-' + m;
+  var prevKey = state.achLastMonthKey;
+  var prevDone = state.achLastDoneDays;
+  state.achLastMonthKey = mKey;
+  state.achLastDoneDays = ach.doneDays;
+
+  if (prevKey === mKey && prevDone !== null && ach.doneDays > prevDone) {
+    var gained = ach.doneDays - prevDone;
+    triggerAchBarSpark('+' + gained + ' EXP! ' + tier.icon);
+  }
+}
+
+function triggerAchBarSpark(customLabel) {
+  var layer = document.getElementById('ach-spark-layer');
+  var runnerEl = document.getElementById('ach-runner');
+  if (!layer) return;
+
+  var ach = calcMonthAchievement(state.calYear, state.calMonth);
+  var tier = getAchievementGameTier(ach.rate);
+  var leftPos = runnerEl ? (runnerEl.style.left || '10%') : '10%';
+
+  var icons = ach.rate >= 100 ? ['✨', '🏆', '🎉', '⚡', '👑', '🔥'] : ['✨', '⚡', '🔥', '💪', '⭐', '✨'];
+  var offsets = [
+    { dx: -26, dy: -26 },
+    { dx: -14, dy: -34 },
+    { dx: 0,   dy: -38 },
+    { dx: 14,  dy: -34 },
+    { dx: 26,  dy: -26 },
+    { dx: 6,   dy: -20 }
+  ];
+
+  offsets.forEach(function(off, i) {
+    var sp = document.createElement('span');
+    sp.className = 'ach-spark-dot';
+    sp.textContent = icons[i % icons.length];
+    sp.style.left = leftPos;
+    sp.style.setProperty('--dx', off.dx + 'px');
+    sp.style.setProperty('--dy', off.dy + 'px');
+    layer.appendChild(sp);
+    setTimeout(function() { sp.remove(); }, 900);
+  });
+
+  var pop = document.createElement('span');
+  pop.className = 'ach-float-exp';
+  pop.style.left = leftPos;
+  pop.textContent = customLabel || (ach.rate > 0 ? (tier.lv + ' · ' + ach.rate + '%!') : '첫 운동 GO! 💪');
+  layer.appendChild(pop);
+  setTimeout(function() { pop.remove(); }, 1100);
+}
+
+function toggleLogExercises(logId) {
+  if (!logId) return;
+  var logs = getWorkoutLogsArray();
+  var target = logs.find(function(l) { return l.id === logId; });
+  var exCount = target ? toArray(target.exercises).length : 0;
+  var currentExpanded = (logId in state.logExpandState) ? state.logExpandState[logId] : (exCount < 4);
+  state.logExpandState[logId] = !currentExpanded;
+  renderCalendarAndHome();
+}
+
 function renderCalendarAndHome() {
   if (!state.profile) return;
   var y = state.calYear, m = state.calMonth;
@@ -1156,7 +1315,7 @@ function renderCalendarAndHome() {
   document.getElementById('ach-percent').textContent = ach.rate + '%';
   document.getElementById('ach-detail').textContent = '개인운동 ' + ach.doneDays + '일 / 목표 ' + ach.target + '회 (주 ' + ach.weeklyGoal + '회 × 4주)';
   document.getElementById('ach-message').textContent = getAchievementMessage(y, m, ach.rate);
-  document.getElementById('ach-bar').style.width = Math.min(100, ach.rate) + '%';
+  renderAchievementGameBar(y, m, ach);
 
   var ptMap = {};
   toArray(state.profile.ptHistory).forEach(function(pt) {
@@ -1250,43 +1409,98 @@ function renderSelectedDateDetail(pts, logs) {
     var emoji = getRatingEmoji(log.ratingIcon);
     var count = Math.max(1, Math.min(5, Number(log.rating) || 5));
     var stars = emoji.repeat(count);
+    var exList = toArray(log.exercises);
+    var isExpanded = (log.id in state.logExpandState) ? Boolean(state.logExpandState[log.id]) : (exList.length < 4);
 
-    var exHtml = toArray(log.exercises).map(function(ex) {
-      var shortMemo = String(ex.memo || '').trim();
-      var memoHtml = shortMemo
-        ? '<div class="log-ex-memo"><span>📝</span><span>' + esc(shortMemo) + '</span></div>'
-        : '';
+    var cardioCnt = 0;
+    var strengthCnt = 0;
+    var totalSetsCnt = 0;
+    exList.forEach(function(ex) {
+      if (isCardioExercise(ex)) cardioCnt++;
+      else {
+        strengthCnt++;
+        totalSetsCnt += toArray(ex.sets).length;
+      }
+    });
 
-      if (isCardioExercise(ex)) {
-        return '<div class="log-ex-row">' +
-          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
-            '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">' +
-              '<strong style="font-size:13.5px;color:var(--text-strong);">🏃 ' + esc(ex.name) + '</strong>' +
-              '<span class="badge xs part-badge part-cardio">유산소</span>' +
+    var summaryParts = [];
+    if (strengthCnt > 0) summaryParts.push('근력 ' + strengthCnt + '종 · ' + totalSetsCnt + '세트');
+    if (cardioCnt > 0) summaryParts.push('유산소 ' + cardioCnt + '종');
+    var summarySubText = summaryParts.join(' / ');
+
+    var exSectionHtml = '';
+    if (!exList.length) {
+      exSectionHtml = '<div class="log-ex-box"><div style="padding:8px 0;font-size:12px;color:var(--muted);">등록된 종목 없음</div></div>';
+    } else if (!isExpanded) {
+      var previewPills = exList.map(function(ex) {
+        var isC = isCardioExercise(ex);
+        var partName = resolveExercisePart(ex);
+        var ps = getPartStyle(partName);
+        var metaStr = isC ? (getCardioMinutes(ex) + '분') : (toArray(ex.sets).length + '세트');
+        return '<span class="log-ex-preview-pill ' + ps.key + '">' +
+          '<span>' + (isC ? '🏃' : '💪') + '</span>' +
+          '<span class="log-ex-preview-pill-name">' + esc(ex.name) + '</span>' +
+          '<span class="log-ex-preview-pill-meta">' + esc(metaStr) + '</span>' +
+        '</span>';
+      }).join('');
+
+      exSectionHtml = '<div class="log-ex-collapsed">' +
+        '<div class="log-ex-collapsed-top">' +
+          '<span>📋 운동 기록 · 총 ' + exList.length + '종목</span>' +
+          (summarySubText ? '<span class="log-ex-collapsed-sub">' + esc(summarySubText) + '</span>' : '') +
+        '</div>' +
+        '<div class="log-ex-preview-pills">' + previewPills + '</div>' +
+        '<button type="button" class="log-ex-toggle-btn" data-logid="' + esc(log.id) + '" onclick="toggleLogExercises(this.dataset.logid)">▾ 운동 기록 펼치기 (' + exList.length + '종목 상세 보기)</button>' +
+      '</div>';
+    } else {
+      var exHtml = exList.map(function(ex) {
+        var shortMemo = String(ex.memo || '').trim();
+        var memoHtml = shortMemo
+          ? '<div class="log-ex-memo"><span>📝</span><span>' + esc(shortMemo) + '</span></div>'
+          : '';
+
+        if (isCardioExercise(ex)) {
+          return '<div class="log-ex-row">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
+              '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">' +
+                '<strong style="font-size:13.5px;color:var(--text-strong);">🏃 ' + esc(ex.name) + '</strong>' +
+                '<span class="badge xs part-badge part-cardio">유산소</span>' +
+              '</div>' +
+              '<span class="log-pill-cardio">' + esc(formatCardioSummary(ex.intensity, getCardioMinutes(ex))) + '</span>' +
             '</div>' +
-            '<span class="log-pill-cardio">' + esc(formatCardioSummary(ex.intensity, getCardioMinutes(ex))) + '</span>' +
+            memoHtml +
+          '</div>';
+        }
+        var sets = toArray(ex.sets);
+        var partName = resolveExercisePart(ex);
+        var ps = getPartStyle(partName);
+        var chipsHtml = sets.map(function(s, idx) {
+          return '<span class="log-set-chip">' + (idx + 1) + '세트 ' + esc(parseNum(s.weight) + 'kg×' + parseNum(s.reps)) + '</span>';
+        }).join('');
+        return '<div class="log-ex-row">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">' +
+              '<strong style="font-size:13.5px;color:var(--text-strong);">💪 ' + esc(ex.name) + '</strong>' +
+              (partName ? '<span class="badge xs ' + ps.badge + '">' + esc(partName) + '</span>' : '') +
+            '</div>' +
+            '<span class="log-pill-part ' + ps.key + '">🏋️ ' + sets.length + '세트</span>' +
           '</div>' +
+          (chipsHtml ? '<div class="log-set-chips">' + chipsHtml + '</div>' : '') +
           memoHtml +
         '</div>';
-      }
-      var sets = toArray(ex.sets);
-      var partName = resolveExercisePart(ex);
-      var ps = getPartStyle(partName);
-      var chipsHtml = sets.map(function(s, idx) {
-        return '<span class="log-set-chip">' + (idx + 1) + '세트 ' + esc(parseNum(s.weight) + 'kg×' + parseNum(s.reps)) + '</span>';
       }).join('');
-      return '<div class="log-ex-row">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-          '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">' +
-            '<strong style="font-size:13.5px;color:var(--text-strong);">💪 ' + esc(ex.name) + '</strong>' +
-            (partName ? '<span class="badge xs ' + ps.badge + '">' + esc(partName) + '</span>' : '') +
-          '</div>' +
-          '<span class="log-pill-part ' + ps.key + '">🏋️ ' + sets.length + '세트</span>' +
-        '</div>' +
-        (chipsHtml ? '<div class="log-set-chips">' + chipsHtml + '</div>' : '') +
-        memoHtml +
+
+      var topFoldBar = '<div class="log-ex-head-bar">' +
+        '<span>총 ' + exList.length + '종목' + (summarySubText ? ' · ' + esc(summarySubText) : '') + '</span>' +
+        '<button type="button" class="log-ex-mini-toggle" data-logid="' + esc(log.id) + '" onclick="toggleLogExercises(this.dataset.logid)">접기 ▴</button>' +
       '</div>';
-    }).join('');
+
+      var bottomFoldBtn = exList.length >= 4
+        ? '<button type="button" class="log-ex-toggle-btn fold-bottom" data-logid="' + esc(log.id) + '" onclick="toggleLogExercises(this.dataset.logid)">▴ 운동 기록 접기</button>'
+        : '';
+
+      exSectionHtml = '<div class="log-ex-box">' + topFoldBar + exHtml + bottomFoldBtn + '</div>';
+    }
 
     var fbHtml = (log.trainerComment || log.trainerEmoji)
       ? '<div class="trainer-fb">' +
@@ -1307,7 +1521,7 @@ function renderSelectedDateDetail(pts, logs) {
         '<button type="button" class="log-edit-btn" data-logid="' + esc(log.id) + '" onclick="openDateLogEditor(this.dataset.logid)">기록 수정 / 운동 추가</button>' +
       '</div>' +
       (log.review ? '<p class="log-review">"' + esc(log.review) + '"</p>' : '') +
-      '<div class="log-ex-box">' + (exHtml || '<div style="padding:8px 0;font-size:12px;color:var(--muted);">등록된 종목 없음</div>') + '</div>' +
+      exSectionHtml +
       fbHtml +
     '</div>';
   });

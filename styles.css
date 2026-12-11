@@ -3013,3 +3013,371 @@ textarea.input-box {
   border-color: #f59e0b;
   color: #ffffff;
 }
+
+/* ================= v5: COLLAPSIBLE LOGS & GAME EXP ACHIEVEMENT BAR ================= */
+.log-ex-head-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 7px;
+  border-bottom: 1px dashed var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.log-ex-mini-toggle {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.log-ex-collapsed {
+  background: var(--card-sub);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.log-ex-collapsed-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.log-ex-collapsed-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.log-ex-preview-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.log-ex-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--pt-bg);
+  color: var(--pt-fg);
+  border: 1px solid var(--pt-bd);
+  max-width: 100%;
+}
+
+.log-ex-preview-pill-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.log-ex-preview-pill-meta {
+  opacity: 0.82;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+
+.log-ex-toggle-btn {
+  width: 100%;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.log-ex-toggle-btn.fold-bottom {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  height: 34px;
+}
+
+/* RPG / Game-Style Achievement Card & EXP Bar */
+.ach-card {
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.35s ease;
+}
+
+.ach-card.tier-5 {
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35), 0 0 0 1.5px rgba(253, 224, 71, 0.55);
+}
+
+.ach-card.tier-overdrive {
+  background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 52%, #db2777 100%);
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.42), 0 0 0 1.5px rgba(253, 224, 71, 0.65);
+}
+
+.ach-game-wrap {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ach-rpg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ach-lv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ach-card.tier-5 .ach-lv-badge,
+.ach-card.tier-overdrive .ach-lv-badge {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.35), rgba(245, 158, 11, 0.35));
+  border-color: rgba(254, 240, 138, 0.75);
+  color: #fef9c3;
+}
+
+.ach-next-quest {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  word-break: keep-all;
+}
+
+.ach-exp-stage {
+  position: relative;
+  padding-top: 24px;
+  padding-bottom: 2px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ach-runner-marker {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 17px;
+  line-height: 1;
+  z-index: 4;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.32));
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: achRunnerBob 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ach-exp-stage .ach-bar-track {
+  margin-top: 0;
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+.ach-exp-stage .ach-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399 0%, #a7f3d0 100%);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.65);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.ach-exp-stage .ach-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: translateX(-100%);
+  animation: achShimmer 2.4s ease-in-out infinite;
+}
+
+.ach-bar-fill.tier-0 {
+  background: rgba(255, 255, 255, 0.65);
+  box-shadow: none;
+}
+.ach-bar-fill.tier-1 {
+  background: linear-gradient(90deg, #10b981 0%, #6ee7b7 100%);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.65);
+}
+.ach-bar-fill.tier-2 {
+  background: linear-gradient(90deg, #06b6d4 0%, #67e8f9 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+}
+.ach-bar-fill.tier-3 {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.72);
+}
+.ach-bar-fill.tier-4 {
+  background: linear-gradient(90deg, #f97316 0%, #facc15 60%, #fef08a 100%);
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.8);
+}
+.ach-bar-fill.tier-5 {
+  background: linear-gradient(90deg, #eab308 0%, #fef08a 50%, #f59e0b 100%);
+  background-size: 200% 100%;
+  animation: achOverdriveFlow 2.5s linear infinite;
+  box-shadow: 0 0 18px rgba(253, 224, 71, 0.9);
+}
+.ach-bar-fill.tier-overdrive {
+  background: linear-gradient(90deg, #34d399 0%, #38bdf8 25%, #facc15 50%, #fb7185 75%, #34d399 100%);
+  background-size: 220% 100%;
+  animation: achOverdriveFlow 2s linear infinite;
+  box-shadow: 0 0 20px rgba(251, 113, 133, 0.85);
+}
+
+.ach-bar-segments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+}
+
+.ach-bar-seg {
+  flex: 1;
+  border-right: 1px solid rgba(15, 23, 42, 0.26);
+}
+.ach-bar-seg:last-child {
+  border-right: none;
+}
+
+.ach-milestones {
+  position: relative;
+  height: 22px;
+  margin-top: 2px;
+}
+
+.ach-ms-node {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.ach-ms-node.pos-100 {
+  transform: translateX(-100%);
+}
+
+.ach-ms-node.reached {
+  color: #fef08a;
+  font-weight: 800;
+  text-shadow: 0 1px 6px rgba(250, 204, 21, 0.65);
+}
+
+.ach-ms-node.current {
+  transform: translateX(-50%) scale(1.08);
+}
+
+.ach-ms-node.pos-100.current {
+  transform: translateX(-100%) scale(1.08);
+}
+
+.ach-spark-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 6;
+}
+
+.ach-spark-dot {
+  position: absolute;
+  top: 22px;
+  font-size: 13px;
+  line-height: 1;
+  animation: achSparkBurst 0.85s ease-out forwards;
+}
+
+.ach-float-exp {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  border: 1px solid rgba(254, 240, 138, 0.65);
+  animation: achFloatUp 1.05s ease-out forwards;
+}
+
+@keyframes achShimmer {
+  0% { transform: translateX(-120%); }
+  65%, 100% { transform: translateX(140%); }
+}
+
+@keyframes achRunnerBob {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50% { transform: translateX(-50%) translateY(-3px); }
+}
+
+@keyframes achOverdriveFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes achSparkBurst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.7); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -24px)) scale(1.15); }
+}
+
+@keyframes achFloatUp {
+  0% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.85); }
+  20% { opacity: 1; transform: translateX(-50%) translateY(0px) scale(1.05); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-22px) scale(1); }
+}
